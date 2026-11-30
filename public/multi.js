@@ -68,7 +68,7 @@ function floater(m) { const f = el('div', 'floater', m.e); f.appendChild(el('spa
 function getName() { const n = $('name').value.trim(); store.set('multiName', n); return n; }
 function render() {
   if (!S) return;
-  if (S.phase === 'lobby') return renderLobby();
+  if (S.phase === 'lobby') { SFX.reset(); return renderLobby(); }
   show('game'); $('over').classList.toggle('on', S.phase === 'over');
   renderSeats(); renderTimer();
   (GAME === 'bluff' ? renderBluff : renderJack)();
@@ -76,6 +76,7 @@ function render() {
   else document.querySelector('.hand-lbl .pill').textContent = 'Your hand · only you';
   if (S.phase === 'over') renderOver();
   renderEye();
+  if (S.g && S.you) SFX.feed({ event: S.g.event, myTurn: S.g.turn === me, over: S.phase === 'over', lost: GAME === 'bluff' ? S.g.loserId === me : S.g.thiefId === me, spec: isSpec() });
 }
 const isSpec = () => !!(S && S.you && S.you.spectator);
 function renderEye() {

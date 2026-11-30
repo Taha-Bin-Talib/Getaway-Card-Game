@@ -142,6 +142,8 @@ body.forfeit-me #hand{opacity:0;transform:translateY(24px);transition:opacity .5
 .btn.danger:active:not(:disabled){box-shadow:0 1px 0 #8f2a2a}
 .btn.rbtn{width:46px;height:46px;padding:0;font-size:.75rem;margin:0;flex:none;border-radius:14px;box-shadow:0 4px 0 rgba(0,0,0,.35);background:rgba(255,255,255,.18)}
 .gbtns{display:flex;gap:8px;align-items:center}
+.rbtn.mute{display:flex;align-items:center;justify-content:center;color:var(--gold,#f5c542)}
+.rbtn.mute.off{color:rgba(255,255,255,.6)}
 .rbtn.eye{position:relative;display:flex;align-items:center;justify-content:center;color:var(--gold,#f5c542)}
 .rbtn.eye b{position:absolute;top:-6px;right:-6px;background:#f5c542;color:#1a1408;border-radius:10px;font-size:.7rem;min-width:18px;height:18px;line-height:18px;padding:0 4px;text-align:center}
 .eyepop{display:none;position:absolute;right:10px;top:58px;z-index:30;background:#10281f;border:1px solid rgba(255,255,255,.2);border-radius:12px;padding:10px 14px;font-size:.85rem;box-shadow:0 8px 24px rgba(0,0,0,.5);max-width:80vw}
@@ -545,7 +547,7 @@ function renderPlays(){
       el = document.createElement('div'); el.className = 'slot';
       el.appendChild(cardEl(pl.card));
       place(el, dest); el.style.transform = `rotate(${rot}deg)`; el.style.zIndex = 10 + k;
-      $('slots').appendChild(el); slotEls.set(pl.card, el);
+      $('slots').appendChild(el); slotEls.set(pl.card, el); SFX.play('card');
       const from = polar(geo[pl.pid].ang, SEAT, 1.1);
       const dx = (from.x - dest.x) * ringW / 100, dy = (from.y - dest.y) * ringW / 100;
       const isSlam = off && S.settle && S.settle.kind === 'thulla' && k === S.plays.length - 1;   // the off-suit card that caused the Thulla
@@ -742,6 +744,7 @@ function render(){
   prevPhase = S.phase;
   renderSpec();
   handleEvent();
+  if (S.phase === 'lobby') SFX.reset(); else if (S.you) SFX.feed({ event: S.event, myTurn: S.turn === S.you.id || (S.pick && S.pick.pid === S.you.id), over: S.phase === 'over', lost: S.loserId === S.you.id, spec: isSpec() });
 }
 
 const isSpec = () => !!(S && S.you && S.you.spectator);
@@ -875,6 +878,7 @@ setInterval(() => {                                   // move-timer countdown on
 }, 250);
 connect();
 </script>
+<script src="/sfx.js"></script>
 <script src="/site.js" defer></script>
 </body>
 </html>
