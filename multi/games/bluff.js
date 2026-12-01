@@ -14,7 +14,7 @@ const { rank, sortHand, newDeck, rankName, rankWord } = require('../cards');
 const bots = require('../bots');
 
 const cfg = {
-  TURN_MS: num(process.env.TURN_MS, 60000),
+  TURN_MS: num(process.env.TURN_MS, 30000),
   REVEAL_MS: num(process.env.REVEAL_MS, 3500),
   BOT_MS: Math.max(1, num(process.env.BOT_MS, 4000)),
   MAX_OPEN: 4, MAX_ADD: 4,

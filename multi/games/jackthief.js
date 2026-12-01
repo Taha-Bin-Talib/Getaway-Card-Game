@@ -10,7 +10,7 @@ const { rank, newDeck, shuffle, label } = require('../cards');
 
 const cfg = {
   SORT_MS: num(process.env.SORT_MS, 90000),
-  TURN_MS: num(process.env.TURN_MS, 60000),
+  TURN_MS: num(process.env.TURN_MS, 30000),
   SETTLE_MS: num(process.env.SETTLE_MS, 1600),
   BOT_MS: Math.max(1, num(process.env.BOT_MS, 3000)),
 };

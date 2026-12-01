@@ -13,7 +13,7 @@ const SETTLE_MS = num(process.env.SETTLE_MS, 1800);        // how long a finishe
 const FORFEIT_MS = num(process.env.SETTLE_MS, 3400);       // ...and the throw-in-your-cards finish
 const THULLA_MS = num(process.env.SETTLE_MS, 2600);        // ...and a Thulla (pick-up) trick
 const CONSENT_MS = num(process.env.CONSENT_MS, 15000);     // how long the asked player has to answer a hand request
-const TURN_MS = num(process.env.TURN_MS, 60000);           // time to make your move before the server plays for you
+const TURN_MS = num(process.env.TURN_MS, 30000);           // time to make your move before the server plays for you
 const REQUEST_MAX_CARDS = 5;                                // a hand can only be requested from a player holding FEWER than this many cards
 const BOT_MS = Math.max(1, num(process.env.BOT_MS, 4000)); // auto-play delay for disconnected players
 const MIME = {
@@ -129,7 +129,7 @@ function setTurn(room, pid) {
   room.consent = null; room.pick = null; room.settle = null;
   const p = byId(room, pid);
   if (p) p.requestedThisTurn = false;          // one hand request per turn
-  room.turnUntil = Date.now() + TURN_MS;       // 1-minute move timer
+  room.turnUntil = Date.now() + TURN_MS;       // 30-second move timer
   scheduleBot(room);
 }
 
