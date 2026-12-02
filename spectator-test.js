@@ -46,8 +46,8 @@ async function run(name, path, game) {
   const s5 = await mk(); s5.send({ t: 'join', code, name: 'Late2' }); await wait(200); assert(!s5.code && /in progress/.test(s5.err()), 'third refused mid-game: ' + s5.err());
   assert(s2.last.you.join === 'wait');
   s2.send({ t: 'joinTable' }); await wait(150); assert(/ends/.test(s2.err()));
-  // spectators can chat
-  s2.send({ t: 'chat', text: 'hello' }); await host.until(() => host.msgs.some(m => m.t === 'chat' && m.m.text === 'hello'));
+  // spectators can react (text chat is off for now)
+  s2.send({ t: 'react', e: '👍' }); await host.until(() => host.msgs.some(m => m.t === 'react' && m.e === '👍'));
   // spectator leaves -> count drops
   s4.send({ t: 'leave' }); await host.until(() => host.last.spectators.length === 1);
   for (const c of [...players, s1, s2, s4, s5, s3]) try { c.ws.close(); } catch (e) { /* */ }

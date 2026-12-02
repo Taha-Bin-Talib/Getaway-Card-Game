@@ -194,6 +194,8 @@ body.spec #hand,body.spec #actions{display:none}
 #chatLog{flex:1;overflow-y:auto;min-height:90px;max-height:34vh;padding:6px 10px;font-size:.92rem}
 #chatLog div{margin:3px 0;word-break:break-word}
 #chatLog b{color:var(--gold)}
+#chatLog .rx{font-size:1.25rem;vertical-align:middle}
+#chatForm input:disabled,#chatForm button:disabled{opacity:.55;cursor:not-allowed}
 #chatLog .me b{color:#9fe6b4}
 #chatForm{display:flex;gap:6px;padding:8px}
 #chatForm input{flex:1;min-width:0;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.35);color:#fff;padding:9px 10px;font-size:16px}
@@ -321,7 +323,7 @@ body.spec #hand,body.spec #actions{display:none}
 <div id="chat">
   <div id="reacts"></div>
   <div id="chatLog"></div>
-  <form id="chatForm"><input id="chatIn" maxlength="120" placeholder="Say something…" autocomplete="off"><button class="btn" type="submit">Send</button></form>
+  <form id="chatForm" onsubmit="return false"><input id="chatIn" placeholder="Messages are coming soon — send a reaction for now" disabled aria-label="Messages are not available yet"><button class="btn" type="button" disabled style="padding:8px 12px">Send</button></form>
 </div>
 <div id="floaters"></div>
 
@@ -335,7 +337,7 @@ body.spec #hand,body.spec #actions{display:none}
 <li><strong>Oval table</strong> with larger cards; you sit at the bottom and play runs clockwise.</li>
 <li><strong>Server-side fair shuffle</strong> using a cryptographic random number generator and full rule enforcement.</li>
 <li><strong>30-second move timer</strong> so a slow player cannot hold up the table. If time runs out, your highest legal card is played.</li>
-<li><strong>Room chat and quick emoji reactions</strong> that float over the table.</li>
+<li><strong>Quick emoji reactions</strong> that float over the table (text messages are coming soon).</li>
 <li><strong>Hand requests</strong> (optional, chosen by the host): ask the next player for their hand when they hold fewer than five cards, and they may agree or refuse.</li>
 <li><strong>Final duel</strong> when two players remain, decided by each player's last card.</li>
 <li><strong>Automatic play for dropped players</strong>, so a lost connection never ends the game, and you can rejoin by reopening the page.</li>
@@ -347,7 +349,7 @@ body.spec #hand,body.spec #actions{display:none}
 <tr><td>Invite friends</td><td>In the waiting room press <em>Copy invite link</em> and send it, or read out the room code.</td></tr>
 <tr><td>Play a card</td><td>Tap or click a card in your hand when it is your turn. Cards you are not allowed to play are dimmed.</td></tr>
 <tr><td>Request a hand</td><td>Before you play, if the option is available, use the request button; the other player gets to agree or refuse.</td></tr>
-<tr><td>Chat and react</td><td>Open the chat panel to type a message, or tap an emoji to send a reaction to the whole table.</td></tr>
+<tr><td>Chat and react</td><td>Open the chat panel and tap an emoji to send a reaction to the whole table (typed messages are coming soon).</td></tr>
 </table>
 <h2>Tips for your first game</h2>
 <p>Follow suit whenever you can and try to play the highest card that is still lower than the current winner: you shed a strong card without taking any risk. When you are forced to lead, play a low card from a long suit. Watch who cannot follow suit, because that player will throw a Thulla the moment you win a trick in that suit. The <a href="/games/bhabhi-thulla#strategy">strategy section of the guide</a> goes into much more detail.</p>
@@ -371,6 +373,15 @@ const REACTS = ['😂','😢','😉','😡','😮','👏','🔥','👍'];
 let unread = 0, chatOpen = false;
 $('reacts').innerHTML = REACTS.map(e => `<button type="button" data-e="${e}">${e}</button>`).join('');
 $('reacts').onclick = ev => { const b = ev.target.closest('button'); if (b) send({t:'react', e:b.dataset.e}); };
+function logReact(m){
+  const d = document.createElement('div');
+  if (S && m.pid === S.you.id) d.className = 'me';
+  d.innerHTML = `<b>${esc(m.name)}</b> <span class="rx">${m.e}</span>`;
+  const log = $('chatLog'); log.appendChild(d);
+  while (log.children.length > 60) log.removeChild(log.firstChild);
+  log.scrollTop = log.scrollHeight;
+  if (!chatOpen && !(S && m.pid === S.you.id)) { unread++; $('chatBadge').textContent = unread; $('chatBadge').classList.add('on'); }
+}
 function addChat(m){
   const d = document.createElement('div');
   if (S && m.id === S.you.id) d.className = 'me';
@@ -381,6 +392,7 @@ function addChat(m){
   if (!chatOpen && !(S && m.id === S.you.id)) { unread++; $('chatBadge').textContent = unread; $('chatBadge').classList.add('on'); }
 }
 function floatReact(m){
+  logReact(m);
   const f = document.createElement('div'); f.className = 'floater';
   f.style.left = (8 + Math.random() * 70) + 'vw';
   f.innerHTML = `<i>${m.e}</i><span>${esc(m.name)}</span>`;

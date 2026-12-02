@@ -187,3 +187,6 @@ h1{letter-spacing:.5px}h1 span{color:var(--gold)}
 body.spec #hand,body.spec #bluffCtrl,body.spec #jackCtrl{display:none}
 body.spec .hand-lbl .pill{border-color:var(--line);color:var(--txt)}
 #game{position:relative}
+
+#chatLog .rx{font-size:1.25rem;vertical-align:middle}
+#chatForm input:disabled,#chatForm button:disabled{opacity:.55;cursor:not-allowed}

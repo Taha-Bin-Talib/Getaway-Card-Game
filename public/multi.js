@@ -62,7 +62,8 @@ function reset() { S = null; session = null; store.del(SKEY); sel = []; show('ho
 
 /* ---------- chat ---------- */
 function addChat(c) { const d = el('div'); d.appendChild(el('b', null, c.name + ': ')); d.appendChild(document.createTextNode(c.text)); const l = $('chatLog'); l.appendChild(d); l.scrollTop = l.scrollHeight; }
-function floater(m) { const f = el('div', 'floater', m.e); f.appendChild(el('span', null, m.name)); f.style.left = (10 + Math.random() * 75) + '%'; $('floaters').appendChild(f); setTimeout(() => f.remove(), 2300); }
+function logReact(m) { const d = el('div'); d.appendChild(el('b', null, m.name + ' ')); d.appendChild(el('span', 'rx', m.e)); const l = $('chatLog'); l.appendChild(d); while (l.children.length > 60) l.removeChild(l.firstChild); l.scrollTop = l.scrollHeight; if (!chatOpen && m.pid !== me) { unread++; $('chatBadge').textContent = unread; $('chatBadge').style.display = 'block'; } }
+function floater(m) { logReact(m); const f = el('div', 'floater', m.e); f.appendChild(el('span', null, m.name)); f.style.left = (10 + Math.random() * 75) + '%'; $('floaters').appendChild(f); setTimeout(() => f.remove(), 2300); }
 
 /* ---------- home / lobby ---------- */
 function getName() { const n = $('name').value.trim(); store.set('multiName', n); return n; }
@@ -263,7 +264,7 @@ document.querySelectorAll('[data-leave]').forEach(b => { b.onclick = () => { if 
 $('eye').onclick = e => { e.stopPropagation(); $('eyePop').classList.toggle('on'); };
 document.addEventListener('click', () => $('eyePop').classList.remove('on'));
 $('again').onclick = () => send({ t: 'rematch' });
-$('chatBtn').onclick = () => { chatOpen = !chatOpen; $('chat').classList.toggle('on', chatOpen); if (chatOpen) { unread = 0; $('chatBadge').style.display = 'none'; $('chatIn').focus(); } };
+$('chatBtn').onclick = () => { chatOpen = !chatOpen; $('chat').classList.toggle('on', chatOpen); if (chatOpen) { unread = 0; $('chatBadge').style.display = 'none'; } };
 $('chatForm').onsubmit = e => { e.preventDefault(); const t = $('chatIn').value.trim(); if (t) send({ t: 'chat', text: t }); $('chatIn').value = ''; };
 document.querySelectorAll('#emojis button').forEach(b => { b.onclick = () => send({ t: 'react', e: b.textContent }); });
 $('name').value = store.get('multiName') || '';

@@ -62,7 +62,7 @@
 
 <button id="chatBtn" aria-label="Chat">💬<b id="chatBadge" style="position:absolute;top:-6px;right:-6px;background:#ff5252;border-radius:10px;font-size:12px;min-width:20px;padding:1px 5px;display:none"></b></button>
 <div id="chat"><div id="chatLog"></div>
-  <form id="chatForm"><input id="chatIn" maxlength="120" placeholder="Say something…" autocomplete="off"><button class="btn" style="padding:8px 12px">Send</button></form>
+  <form id="chatForm" onsubmit="return false"><input id="chatIn" placeholder="Messages are coming soon — send a reaction for now" disabled aria-label="Messages are not available yet"><button class="btn" type="button" disabled style="padding:8px 12px">Send</button></form>
   <div class="emojis" id="emojis"><button>😂</button><button>😢</button><button>😉</button><button>😡</button><button>😮</button><button>👏</button><button>🔥</button><button>👍</button></div></div>
 <div id="floaters"></div>
 <section class="seo" id="about-game">

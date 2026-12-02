@@ -166,6 +166,7 @@ function handle(ws, m) {
   }
   switch (m.t) {
     case 'chat': {
+      if (process.env.CHAT_TEXT !== '1') return;           // reactions only for now (set CHAT_TEXT=1 to bring text chat back)
       const text = String(m.text || '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, 120);
       if (!text || chatLimited(p)) return;
       const msg = { id: p.id, name: p.name, text, ts: Date.now() };
