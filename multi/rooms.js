@@ -192,6 +192,13 @@ function handle(ws, m) {
       setEngine(room, e.id);
       return broadcast(room);
     }
+    case 'team': {                        // lobby only, team games (Rung): choose a side, or null to let the table decide
+      if (room.phase !== 'lobby' || !room.engine.teams) return;
+      const want = m.team === 0 || m.team === 1 ? m.team : null;
+      if (want !== null && room.players.filter(q => q !== p && q.team === want).length >= 2) return err(ws, 'That team is already full — pick the other one.');
+      p.team = want;
+      return broadcast(room);
+    }
     case 'settings': {
       if (!host || room.phase !== 'lobby') return err(ws, 'Only the host can change settings.');
       const spec = room.engine.settings.find(s => s.key === m.key);
@@ -214,7 +221,8 @@ function handle(ws, m) {
       if (live.length !== room.players.length) return err(ws, 'Wait for everyone to be online.');
       if (room.players.length < e.min) return err(ws, `${e.name} needs at least ${e.min} players.`);
       if (room.players.length > e.max) return err(ws, `${e.name} allows up to ${e.max} players.`);
-      for (let i = room.players.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [room.players[i], room.players[j]] = [room.players[j], room.players[i]]; }   // new random seating every game
+      if (e.arrange) e.arrange(room);                                                        // team games: seat people with their chosen team
+      else for (let i = room.players.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [room.players[i], room.players[j]] = [room.players[j], room.players[i]]; }   // new random seating every game
       e.start(room);
       return broadcast(room);
     }

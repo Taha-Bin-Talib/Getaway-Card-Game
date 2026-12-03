@@ -108,6 +108,25 @@ function renderLobby() {
     if (host && p.id !== me) { const k = el('button', 'btn ghost', 'Remove'); k.style.padding = '4px 10px'; k.onclick = () => send({ t: 'kick', id: p.id }); li.appendChild(k); }
     ul.appendChild(li);
   });
+  let tb = $('teamBox');
+  if (eng.teams) {
+    if (!tb) { tb = el('div'); tb.id = 'teamBox'; ul.parentNode.insertBefore(tb, ul); }
+    tb.textContent = ''; ul.style.display = 'none';
+    const meP = S.players.find(q => q.id === me), mine = meP ? meP.team : null, spectating = isSpec();
+    const cols = el('div', 'teams');
+    [0, 1].forEach(t => {
+      const members = S.players.filter(q => q.team === t), full = members.length >= 2, c = el('div', 'tcol' + (mine === t ? ' mine' : ''));
+      c.appendChild(el('div', 'thead', 'Team ' + (t + 1)));
+      members.forEach(q => c.appendChild(el('div', 'tm', q.name + (q.id === me ? ' (you)' : '') + (q.id === S.hostId ? ' ★' : ''))));
+      for (let i = members.length; i < 2; i++) c.appendChild(el('div', 'tm empty', 'open seat'));
+      if (!spectating) { const b = el('button', 'btn ghost', mine === t ? 'You’re here' : full ? 'Full' : 'Join Team ' + (t + 1)); b.disabled = mine === t || full; b.onclick = () => send({ t: 'team', team: t }); c.appendChild(b); }
+      cols.appendChild(c);
+    });
+    tb.appendChild(cols);
+    const un = S.players.filter(q => q.team !== 0 && q.team !== 1);
+    if (un.length) tb.appendChild(el('div', 'small tun', 'Not picked yet: ' + un.map(q => q.name + (q.id === me ? ' (you)' : '')).join(', ') + ' — anyone left over is placed in the open seats.'));
+    if (S.players.some(q => !q.connected)) tb.appendChild(el('div', 'small tun', 'Waiting for everyone to be online.'));
+  } else if (tb) { tb.remove(); ul.style.display = ''; }
   const st = $('settings'); st.textContent = '';
   (eng.settings || []).forEach(sp => {
     const wrap = el('div'); wrap.appendChild(el('label', 'small', sp.label));

@@ -98,3 +98,19 @@ let deals = 0, courts = 0;
   console.log(`rung ok: ${n} rule checks, 25 matches (half Double Sir), ${deals} deals, ${courts} courts`);
   process.exit(0);
 })().catch(e => { console.error(e); process.exit(1); });
+// team choice: chosen sides are honoured, partners sit opposite, leftovers fill open seats
+{
+  const rg = require('./multi/games/rung');
+  for (let k = 0; k < 200; k++) {
+    const pl = ['a', 'b', 'c', 'd'].map(id => ({ id, name: id, hand: [] }));
+    const picks = [[0, 0, 1, 1], [0, null, null, 1], [null, null, null, null], [1, null, 1, null]][k % 4];
+    pl.forEach((p, i) => { p.team = picks[i]; });
+    const room = { players: pl.slice() }; rg.arrange(room);
+    assert.strictEqual(room.players.length, 4);
+    const ti = id => room.players.findIndex(p => p.id === id) % 2;
+    picks.forEach((t, i) => { if (t !== null) room.players.forEach(p => {}); });
+    ['a', 'b', 'c', 'd'].forEach((id, i) => { if (picks[i] !== null) picks.forEach((t2, j) => { if (t2 === picks[i]) assert.strictEqual(ti(id), ti(['a', 'b', 'c', 'd'][j])); else if (t2 !== null) assert.notStrictEqual(ti(id), ti(['a', 'b', 'c', 'd'][j])); }); });
+    assert.strictEqual(room.players.filter((p, i) => i % 2 === 0).length, 2);
+  }
+  console.log('team arrangement ok');
+}

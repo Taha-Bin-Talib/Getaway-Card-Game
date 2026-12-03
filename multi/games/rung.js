@@ -78,6 +78,19 @@ function aiPlay(room, p) {
   return low(legal);
 }
 
+/* ───────── teams ─────────
+   Players may choose a side in the waiting room (p.team 0/1). Seats alternate between the teams (partners sit opposite),
+   so a team's two players take seats 0&2 or 1&3. Anyone who did not choose fills the team that has room. */
+function arrange(room) {
+  const sh = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const T = [[], []];
+  room.players.forEach(p => { if (p.team === 0 || p.team === 1) T[p.team].push(p); });
+  sh(room.players.filter(p => p.team !== 0 && p.team !== 1)).forEach(p => { (T[0].length < 2 && (T[1].length >= 2 || Math.random() < 0.5) ? T[0] : T[1]).push(p); });
+  const first = Math.random() < 0.5 ? 0 : 1, A = sh(T[first]), B = sh(T[1 - first]);
+  room.players = [A[0], B[0], A[1], B[1]];
+  room.players.forEach((p, i) => { p.team = i % 2 === first ? first : 1 - first; });
+}
+
 /* ───────── flow ───────── */
 function start(room) {
   clearTimeout(room.timer); room.timer = null; room.gen++;
@@ -229,7 +242,7 @@ function onPresence(room) { if (room.phase === 'playing') scheduleBot(room); }
 function reset(room) { clearTimeout(room.timer); room.timer = null; room.gen++; room.g = null; room.players.forEach(p => { p.hand = []; }); }
 
 module.exports = {
-  id: 'rung', name: 'Rung', min: 4, max: 4,
+  id: 'rung', name: 'Rung', min: 4, max: 4, teams: true, arrange,
   defaults: () => ({ variant: 'classic', target: '5', court: 'bonus' }),
   settings: [
     { key: 'variant', label: 'Variation', options: [{ value: 'classic', label: 'Classic — tricks taken at once' }, { value: 'doublesir', label: 'Double Sir — win two in a row to collect the pile' }] },

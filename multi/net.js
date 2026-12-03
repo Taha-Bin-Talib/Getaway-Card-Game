@@ -19,7 +19,7 @@ function roomView(room, p) {
   return {
     code: room.code, game: room.game, gameName: room.engine.name,
     hostId: room.hostId, settings: room.settings, phase: room.phase,
-    players: room.players.map(q => ({ id: q.id, name: q.name, connected: q.connected, ready: !!q.ready })),
+    players: room.players.map(q => ({ id: q.id, name: q.name, connected: q.connected, ready: !!q.ready, team: q.team === 0 || q.team === 1 ? q.team : null })),
     spectators: (room.spectators || []).map(q => ({ id: q.id, name: q.name })),
     you: { id: p.id, spectator: !!p.spectator, join: p.spectator ? joinMode(room, p) : null },
     g: room.phase === 'lobby' ? null : room.engine.view(room, p),
