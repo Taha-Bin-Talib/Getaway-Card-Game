@@ -235,3 +235,9 @@ body.spec .hand-lbl .pill{border-color:var(--line);color:var(--txt)}
 body[data-game=rung] #seats{display:none}
 body[data-game=rung] .center.rungc{--cw:min(9.6vw,40px)}
 body[data-game=rung] .otable{min-height:250px}
+
+.rpile{position:absolute;left:7%;bottom:15%;width:46px;height:calc(var(--cw)*1.42 + 14px);--cw:26px;z-index:2;text-align:center;pointer-events:none}
+.rpile .card{position:absolute;left:50%;top:0;margin-left:calc(var(--cw)/-2);transform:rotate(var(--r,0deg)) translate(var(--x,0),0)}
+.rpile .badge{position:absolute;right:-4px;top:-6px;background:var(--gold);color:#3b2a00;border-radius:999px;min-width:20px;padding:0 5px;font-size:.78rem;font-weight:800;z-index:3}
+.rpile small{position:absolute;left:50%;bottom:-2px;transform:translateX(-50%);font-size:.6rem;white-space:nowrap;opacity:.85}
+.rpl{color:var(--gold)}

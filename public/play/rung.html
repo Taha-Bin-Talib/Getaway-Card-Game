@@ -29,7 +29,7 @@
     </div>
     <div class="err" id="homeErr"></div>
   </div>
-  <div class="panel"><details><summary>How to play</summary><ul><li>4 players in 2 teams — partners sit opposite each other (seats are shuffled every game).</li><li>Everyone gets 5 cards. The player to the dealer’s right picks the <b>Rung</b> (trump) from those five, then the other 8 cards are dealt.</li><li>You must follow the suit led. No card of that suit? Play a trump to win, or discard anything.</li><li>The highest trump wins the trick; with no trump, the highest card of the suit led wins. The winner leads next.</li><li>First team to <b>7 tricks</b> wins the deal. Winning the first seven tricks in a row is a <b>Court</b> — a bonus point.</li><li>First team to the match target wins. The losing team deals next.</li></ul></details></div>
+  <div class="panel"><details><summary>How to play</summary><ul><li>4 players in 2 teams — partners sit opposite each other (seats are shuffled every game).</li><li>Everyone gets 5 cards. The player to the dealer’s right picks the <b>Rung</b> (trump) from those five, then the other 8 cards are dealt.</li><li>You must follow the suit led. No card of that suit? Play a trump to win, or discard anything.</li><li>The highest trump wins the trick; with no trump, the highest card of the suit led wins. The winner leads next.</li><li>First team to <b>7 tricks</b> wins the deal. Winning the first seven tricks in a row is a <b>Court</b> — a bonus point.</li><li>First team to the match target wins. The losing team deals next.</li><li><b>Double Sir</b> (host’s choice in the lobby): tricks pile up in the middle instead. Win two tricks in a row — the second being trick 3 or later — to collect the whole pile for your team.</li></ul></details></div>
 </section>
 
 <section id="lobby" class="screen">
@@ -50,7 +50,7 @@
   <div class="eyepop" id="eyePop"></div>
   <div class="rhud" id="rhud"></div>
   <div class="chips" id="seats"></div>
-  <div class="otable"><div class="oval"><div class="center rungc" id="rtrick"></div><div class="trumpbadge" id="tbadge"></div></div><div id="ring"></div></div>
+  <div class="otable"><div class="oval"><div class="center rungc" id="rtrick"></div><div class="trumpbadge" id="tbadge"></div><div class="rpile" id="rpile" style="display:none"></div></div><div id="ring"></div></div>
   <div class="pillrow"><span class="pill" id="ev"></span></div>
   <div class="gpanel" id="reveal" style="display:none"></div>
   <div class="gpanel" id="panel"><div class="gp-t" id="pt"></div><div class="gp-s" id="hint"></div><div class="ctrl" id="rungCtrl"></div></div>
@@ -82,6 +82,7 @@
 <li><strong>Rooms for exactly four players</strong> with a four-letter code and a one-tap invite link; spectators can watch.</li>
 <li><strong>Trump flashcards</strong> — a pop-up where the caller picks the Rung from their first five cards.</li>
 <li><strong>Full rules enforced by the server</strong>: follow suit, highest trump wins, first to seven tricks, Court bonus.</li>
+<li><strong>Double Sir variation</strong> with a visible pile of uncollected tricks — pick it in the lobby.</li>
 <li><strong>Match scoring</strong> to 3, 5, 7 or 10 points; the losing team deals next.</li>
 <li><strong>30-second timer</strong> per move and automatic play for anyone who drops out.</li>
 <li><strong>Quick emoji reactions</strong> that float over the table.</li>

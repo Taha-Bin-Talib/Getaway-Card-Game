@@ -260,7 +260,7 @@ function renderRung() {
     const c = el('div', 'rteam t' + t + (k === 0 && !spec ? ' mine' : '')); c.appendChild(el('b', null, spec ? `Team ${t + 1}` : k === 0 ? 'Your team' : 'Opponents'));
     c.appendChild(el('span', 'rn', teamNames(g, t))); c.appendChild(pips(g.tricks[t], 't' + t));
     c.appendChild(el('span', 'rs', `${g.score[t]} pt${g.score[t] === 1 ? '' : 's'}`)); hud.appendChild(c);
-    if (k === 0) { const m = el('div', 'rmid'); m.appendChild(el('span', null, `Deal ${g.dealNo}`)); m.appendChild(el('span', 'small', `first to ${g.target}`)); hud.appendChild(m); }
+    if (k === 0) { const m = el('div', 'rmid'); m.appendChild(el('span', null, `Deal ${g.dealNo}`)); m.appendChild(el('span', 'small', `first to ${g.target}`)); if (g.doubleSir) m.appendChild(el('span', 'small rpl', `Double Sir · pile ${g.pile}`)); hud.appendChild(m); }
   });
   // trump badge on the table
   const tb = $('tbadge'); tb.textContent = ''; tb.className = 'trumpbadge' + (g.trump ? ' on' + (g.trump === 'H' || g.trump === 'D' ? ' red' : '') : '');
@@ -283,6 +283,9 @@ function renderRung() {
   if (g.trick && g.trick.winner) lastWinnerRel = relOf(g.trick.winner);
   if (plays.length > prevPlays) SFX.play('card');
   prevPlays = plays.length;
+  // Double Sir: the pile of uncollected tricks
+  const pl = $('rpile'); pl.textContent = ''; pl.style.display = g.doubleSir && g.pile ? '' : 'none';
+  if (g.doubleSir && g.pile) { const k = Math.min(5, g.pile + 1); for (let i = 0; i < k; i++) { const b = backEl(); b.style.setProperty('--r', ((i - (k - 1) / 2) * 8) + 'deg'); b.style.setProperty('--x', ((i - (k - 1) / 2) * 3) + 'px'); pl.appendChild(b); } pl.appendChild(el('div', 'badge', g.pile)); pl.appendChild(el('small', null, g.pile === 1 ? 'trick in pile' : 'tricks in pile')); }
   // result of a deal
   const rv = $('reveal'); rv.textContent = ''; rv.style.display = g.stage === 'deal' && g.res ? 'block' : 'none';
   if (g.stage === 'deal' && g.res) {
@@ -298,6 +301,7 @@ function renderRung() {
   const ct = $('rungCtrl'); ct.textContent = '';
   let pt = '', hint = '';
   if (my && g.stage === 'turn') { pt = g.trick && g.trick.plays.length ? `Your turn — ${SUITN[g.trick.leadSuit]} led` : 'Your turn to lead'; hint = g.trick && g.trick.plays.length ? 'Follow suit if you can. No card of that suit? Play a trump to win, or discard.' : 'Lead any card. Select it, then press Play.';
+    if (g.doubleSir && g.streak.pid === me && g.streak.n === 1) hint += ` Win this trick too and you collect the pile (${g.pile} so far).`;
     const b = el('button', 'btn', sel.length ? 'Play card' : 'Select a card'); b.disabled = !sel.length; b.onclick = () => { const c = sel[0]; sel = []; act('play', { card: c }); }; ct.appendChild(b); }
   else if (g.stage === 'trump') { pt = my ? '' : `${nameOf(g.callerId)} is choosing the Rung…`; }
   else if (g.turn) { pt = `${nameOf(g.turn)} is thinking…`; }

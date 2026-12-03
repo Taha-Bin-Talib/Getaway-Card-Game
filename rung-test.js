@@ -45,11 +45,40 @@ t('a view never leaks other hands or the undealt cards', () => {
   room.g.rest.forEach(c => assert.ok(!s.includes('"' + c + '"')));
 });
 
+t('double sir: tricks pile up; two wins in a row (from trick 3) collect the whole pile', () => {
+  const room = mk({ variant: 'doublesir' }); rung.start(room); clearTimeout(room.timer);
+  const g = room.g; g.trump = 'H'; g.stage = 'turn';
+  const hands = [['2C', '14D', '14S'], ['14C', '2D', '5S'], ['4C', '4D', '4S'], ['3C', '3D', '3S']];
+  room.players.forEach((p, i) => { p.hand = hands[i].slice(); });
+  g.trick = { leadSuit: null, plays: [], order: ['p0', 'p3', 'p2', 'p1'], winner: null }; g.turn = 'p0';
+  const play = (i, c) => { clearTimeout(room.timer); assert.strictEqual(rung.action(room, room.players[i], { a: 'play', card: c }), null); };
+  // trick 1: p1 wins (A♣); trick 2: p0 wins (A♦); trick 3: p0 wins again (A♠) → collects 3 tricks
+  play(0, '2C'); play(3, '3C'); play(2, '4C'); play(1, '14C');
+  assert.strictEqual(g.pile, 1); assert.deepStrictEqual(g.tricks, [0, 0]); assert.strictEqual(g.turn, 'p1');
+  play(1, '2D'); play(0, '14D'); play(3, '3D'); play(2, '4D');
+  assert.strictEqual(g.pile, 2); assert.deepStrictEqual(g.tricks, [0, 0]); assert.strictEqual(g.streak.n, 1); assert.strictEqual(g.turn, 'p0');
+  play(0, '14S'); play(3, '3S'); play(2, '4S'); play(1, '5S');
+  assert.strictEqual(g.pile, 0); assert.deepStrictEqual(g.tricks, [3, 0]); assert.strictEqual(g.streak.n, 0);
+  clearTimeout(room.timer); room.gen++;
+});
+t('double sir: two wins in a row at tricks 1–2 do not collect', () => {
+  const room = mk({ variant: 'doublesir' }); rung.start(room); clearTimeout(room.timer);
+  const g = room.g; g.trump = 'H'; g.stage = 'turn'; g.streak = { pid: 'p0', n: 1 }; g.trickNo = 1; g.pile = 1;
+  // simulate the resolution of trick 2 won by p0 again: trickNo becomes 2 → no collection
+  const hands = [['14C'], ['2C'], ['3C'], ['4C']];
+  room.players.forEach((p, i) => { p.hand = hands[i].slice(); });
+  g.trick = { leadSuit: null, plays: [], order: ['p0', 'p3', 'p2', 'p1'], winner: null }; g.turn = 'p0';
+  const play = (i, c) => { clearTimeout(room.timer); rung.action(room, room.players[i], { a: 'play', card: c }); };
+  play(0, '14C'); play(3, '4C'); play(2, '3C'); play(1, '2C');
+  assert.strictEqual(g.pile, 2); assert.deepStrictEqual(g.tricks, [0, 0]);
+  clearTimeout(room.timer); room.gen++;
+});
+
 // full matches
 let deals = 0, courts = 0;
 (async () => {
   for (let m = 0; m < 25; m++) {
-    const room = mk({ target: ['3', '5', '7'][m % 3], court: m % 5 === 4 ? 'off' : 'bonus' });
+    const room = mk({ target: ['3', '5', '7'][m % 3], court: m % 5 === 4 ? 'off' : 'bonus', variant: m % 2 ? 'doublesir' : 'classic' });
     rung.start(room);
     const seen = new Set();
     let guard = 0;
@@ -60,12 +89,12 @@ let deals = 0, courts = 0;
         const all = room.players.flatMap(p => p.hand).concat(g.trick ? g.trick.plays.map(x => x.card) : []);
         assert.strictEqual(new Set(all).size, all.length, 'duplicate card');
       }
-      assert.ok(g.tricks[0] <= 7 && g.tricks[1] <= 7 && g.tricks[0] + g.tricks[1] <= 13);
+      assert.ok(g.tricks[0] + g.tricks[1] + g.pile <= 13 && (g.doubleSir ? g.tricks[0] + g.tricks[1] + g.pile === g.trickNo : g.tricks[0] <= 7 && g.tricks[1] <= 7));
       if (g.res && !seen.has(g.dealNo)) { seen.add(g.dealNo); deals++; if (g.res.court) courts++; assert.strictEqual(g.res.pts, g.res.court ? 2 : 1); if (g.res.court) { assert.strictEqual(g.res.tricks[1 - g.res.team], 0); assert.strictEqual(room.settings.court, 'bonus'); } }
     }
     assert.strictEqual(room.phase, 'over', 'match did not finish');
     const g = room.g; assert.ok(g.score[g.winnerTeam] >= g.target && g.score[1 - g.winnerTeam] < g.target + 1 + 1);
   }
-  console.log(`rung ok: ${n} rule checks, 25 matches, ${deals} deals, ${courts} courts`);
+  console.log(`rung ok: ${n} rule checks, 25 matches (half Double Sir), ${deals} deals, ${courts} courts`);
   process.exit(0);
 })().catch(e => { console.error(e); process.exit(1); });

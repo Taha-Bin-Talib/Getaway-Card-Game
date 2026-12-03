@@ -4,7 +4,11 @@
 // 8 cards each are then dealt and the caller leads. Follow suit if you can; otherwise trump or discard.
 // Highest trump wins a trick, else the highest card of the suit led. First team to 7 of the 13 tricks wins the deal
 // (1 point; a "Court" — the first seven tricks without the opponents taking one — earns a bonus point).
-// The losing team deals next. First team to the match target wins. Plain Court Piece, not Double Sir.
+// The losing team deals next. First team to the match target wins.
+// DOUBLE SIR (setting): tricks are not taken straight away. Their cards stay in a pile in the middle; a player who wins
+// two tricks in a row (the second being trick 3 or later) collects the whole pile for their team, and needs a fresh
+// two-trick streak to collect again. Whoever wins the 13th trick takes whatever pile is left. A team scores a deal
+// once it has COLLECTED 7 tricks.
 const crypto = require('crypto');
 const { later, setEvent, num } = require('../net');
 const { rank, suit, newDeck, shuffle, sortHand, SYM } = require('../cards');
@@ -80,14 +84,14 @@ function start(room) {
   room.phase = 'playing';
   room.players.forEach(p => { p.hand = []; p.out = false; p.place = 0; });
   room.g = { stage: 'trump', turn: null, seq: 0, event: null, trump: null, trick: null, tricks: [0, 0], wins: [], score: [0, 0],
-    target: parseInt(room.settings.target, 10) || 5, court: room.settings.court !== 'off', dealer: crypto.randomInt(4), dealNo: 0,
+    target: parseInt(room.settings.target, 10) || 5, court: room.settings.court !== 'off', doubleSir: room.settings.variant === 'doublesir', trickNo: 0, pile: 0, streak: { pid: null, n: 0 }, dealer: crypto.randomInt(4), dealNo: 0,
     callerId: null, rest: [], res: null, winnerTeam: null, turnUntil: 0 };
   newDeal(room);
 }
 
 function newDeal(room) {
   const g = room.g;
-  g.dealNo++; g.trump = null; g.trick = null; g.tricks = [0, 0]; g.wins = []; g.res = null;
+  g.dealNo++; g.trump = null; g.trick = null; g.tricks = [0, 0]; g.wins = []; g.res = null; g.trickNo = 0; g.pile = 0; g.streak = { pid: null, n: 0 };
   const deck = newDeck();
   room.players.forEach(p => { p.hand = sortHand(deck.splice(0, 5)); });
   g.rest = deck;                                                // 32 cards still to deal, server-side only
@@ -131,11 +135,23 @@ function playCard(room, p, card) {
     return null;
   }
   const winner = byId(room, trickWinner(g)), team = teamOf(room, winner);
-  g.tricks[team]++; g.wins.push(team);
-  t.winner = winner.id; g.stage = 'settle'; g.turn = null;
-  setEvent(room, 'trick', `${winner.name} takes the trick`);
+  t.winner = winner.id; g.stage = 'settle'; g.turn = null; g.trickNo++;
+  if (!g.doubleSir) {
+    g.tricks[team]++; g.wins.push(team);
+    setEvent(room, 'trick', `${winner.name} takes the trick`);
+  } else {
+    g.pile++;
+    g.streak = g.streak.pid === winner.id ? { pid: winner.id, n: g.streak.n + 1 } : { pid: winner.id, n: 1 };
+    if ((g.streak.n >= 2 && g.trickNo >= 3) || g.trickNo >= 13) {       // two in a row (or the last trick): collect the pile
+      const n = g.pile; g.tricks[team] += n; g.pile = 0; g.streak = { pid: null, n: 0 }; t.collected = n;
+      setEvent(room, 'collect', `${winner.name} collects the pile — ${n} trick${n === 1 ? '' : 's'} for their team`);
+    } else {
+      setEvent(room, 'trick', g.streak.n === 1 ? `${winner.name} wins the trick — the pile grows to ${g.pile}. Win the next one too to collect it` : `${winner.name} wins the trick — the pile grows to ${g.pile}`);
+    }
+  }
   later(room, cfg.SETTLE_MS, () => {
-    if (g.tricks[team] >= 7) return endDeal(room, team);
+    const w = g.tricks[0] >= 7 ? 0 : g.tricks[1] >= 7 ? 1 : null;
+    if (w !== null) return endDeal(room, w);
     g.trick = null; startTrick(room, winner);
   });
   return null;
@@ -143,13 +159,13 @@ function playCard(room, p, card) {
 
 function endDeal(room, team) {
   const g = room.g;
-  const court = g.court && g.wins.length === 7 && g.wins.every(w => w === team);
+  const court = g.court && g.tricks[1 - team] === 0;                 // the opponents never took a trick (classic: the first seven in a row)
   const pts = court ? 2 : 1;
   g.score[team] += pts;
   g.res = { team, court, pts, tricks: g.tricks.slice() };
   g.stage = 'deal'; g.turn = null; g.trick = null;
   const names = [0, 2].map(i => room.players[(team + i) % 4].name).join(' & ');
-  setEvent(room, court ? 'court' : 'deal', court ? `COURT! ${names} won the first seven tricks` : `${names} won the deal ${g.tricks[team]}–${g.tricks[1 - team]}`);
+  setEvent(room, court ? 'court' : 'deal', court ? `COURT! ${names} took seven tricks to none` : `${names} won the deal ${g.tricks[team]}–${g.tricks[1 - team]}`);
   if (g.score[team] >= g.target) return later(room, cfg.DEAL_MS, () => finish(room, team));
   later(room, cfg.DEAL_MS, () => {                              // the losing team deals next
     const cur = room.players[g.dealer];
@@ -171,7 +187,7 @@ function scheduleBot(room) {
   if (room.phase !== 'playing' || (g.stage !== 'turn' && g.stage !== 'trump') || !g.turn) return;
   clearTimeout(room.timer); room.timer = null;
   const p = byId(room, g.turn);
-  if (!p) return;
+  if (!p || !p.hand.length) return;
   const turn = g.turn, stage = g.stage, gen = room.gen, n = g.trick ? g.trick.plays.length : 0, deal = g.dealNo;
   const remaining = Math.max(0, g.turnUntil - Date.now());
   const wait = p.connected ? remaining : Math.min(remaining, cfg.BOT_MS);
@@ -199,9 +215,9 @@ function view(room, p) {
   return {
     phase: room.phase, stage: g.stage, turn: playing && (g.stage === 'turn' || g.stage === 'trump') ? g.turn : null,
     event: g.event, dealNo: g.dealNo, dealerId: room.players[g.dealer] && room.players[g.dealer].id, callerId: g.callerId,
-    trump: g.trump, tricks: g.tricks, score: g.score, target: g.target, court: g.court,
+    trump: g.trump, tricks: g.tricks, score: g.score, target: g.target, court: g.court, doubleSir: g.doubleSir, trickNo: g.trickNo, pile: g.pile, streak: g.streak,
     teams: [[ids[0], ids[2]], [ids[1], ids[3]]], team,
-    trick: g.trick ? { leadSuit: g.trick.leadSuit, plays: g.trick.plays, winner: g.trick.winner } : null,
+    trick: g.trick ? { leadSuit: g.trick.leadSuit, plays: g.trick.plays, winner: g.trick.winner, collected: g.trick.collected || 0 } : null,
     res: g.res, winnerTeam: g.winnerTeam,
     timer: playing && g.turn && (g.stage === 'turn' || g.stage === 'trump') ? { pid: g.turn, ms: Math.max(0, g.turnUntil - Date.now()) } : null,
     seats: room.players.map(q => ({ id: q.id, count: q.hand.length })),
@@ -214,10 +230,11 @@ function reset(room) { clearTimeout(room.timer); room.timer = null; room.gen++; 
 
 module.exports = {
   id: 'rung', name: 'Rung', min: 4, max: 4,
-  defaults: () => ({ target: '5', court: 'bonus' }),
+  defaults: () => ({ variant: 'classic', target: '5', court: 'bonus' }),
   settings: [
+    { key: 'variant', label: 'Variation', options: [{ value: 'classic', label: 'Classic — tricks taken at once' }, { value: 'doublesir', label: 'Double Sir — win two in a row to collect the pile' }] },
     { key: 'target', label: 'Match target (points)', options: [{ value: '3', label: '3 points' }, { value: '5', label: '5 points' }, { value: '7', label: '7 points' }, { value: '10', label: '10 points' }] },
-    { key: 'court', label: 'Court (first 7 tricks in a row)', options: [{ value: 'bonus', label: 'Bonus point' }, { value: 'off', label: 'No bonus' }] },
+    { key: 'court', label: 'Court (7 tricks to none)', options: [{ value: 'bonus', label: 'Bonus point' }, { value: 'off', label: 'No bonus' }] },
   ],
   start, action, view, onPresence, reset, cfg, _t: { aiPlay, trickWinner, legalCards, bestTrump },
 };
