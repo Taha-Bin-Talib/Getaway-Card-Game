@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Play Rung (Court Piece) Online — Free 4-Player Partnership Card Game | Jack of All</title>
+<meta name="description" content="Play Rung (Rang, Court Piece) online with three friends: pick the trump suit, team up with the player opposite and be first to seven tricks. Free, no sign-up.">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="192x192" href="/img/logo-192.png">
+<link rel="apple-touch-icon" href="/img/logo-180.png">
+<meta property="og:image" content="/img/og.jpg">
+<link rel="stylesheet" href="/multi.css">
+</head>
+<body data-game="rung">
+<div class="sitebar"><a href="/" style="display:inline-flex;align-items:center;gap:8px"><img src="/img/logo-64.png" width="26" height="26" alt="" style="border-radius:6px">Jack of All</a><nav><a href="/play" data-play>Switch game</a><a href="/games/bhabhi-thulla">Thulla guide</a><a href="/games/bluff">Bluff guide</a><a href="/games/jack-thief">Jack Thief guide</a><a href="/games/rung">Rung guide</a><a href="/blog">Blog</a></nav></div>
+<div id="conn" style="display:none;position:fixed;top:0;left:0;right:0;background:#b3261e;text-align:center;padding:4px;z-index:100;font-size:.9rem">Reconnecting…</div>
+<div id="toast"></div>
+
+<section id="home" class="screen on">
+  <h1>Play <span>Rung</span></h1>
+  <p class="sub">The four-player partnership trick-taking game also known as Rang or Court Piece. Pick the trump suit and win seven tricks with the player opposite you.</p>
+  <div class="panel">
+    <label class="small">Your name</label>
+    <input id="name" maxlength="14" placeholder="e.g. Saad" autocomplete="nickname">
+    <div class="row" style="margin-top:12px"><button class="btn" id="create">Create a room</button></div>
+    <div class="row" style="margin-top:12px">
+      <input id="code" maxlength="4" placeholder="Room code" style="text-transform:uppercase;letter-spacing:4px;font-weight:700">
+      <button class="btn ghost" id="join">Join room</button>
+    </div>
+    <div class="err" id="homeErr"></div>
+  </div>
+  <div class="panel"><details><summary>How to play</summary><ul><li>4 players in 2 teams — partners sit opposite each other (seats are shuffled every game).</li><li>Everyone gets 5 cards. The player to the dealer’s right picks the <b>Rung</b> (trump) from those five, then the other 8 cards are dealt.</li><li>You must follow the suit led. No card of that suit? Play a trump to win, or discard anything.</li><li>The highest trump wins the trick; with no trump, the highest card of the suit led wins. The winner leads next.</li><li>First team to <b>7 tricks</b> wins the deal. Winning the first seven tricks in a row is a <b>Court</b> — a bonus point.</li><li>First team to the match target wins. The losing team deals next.</li></ul></details></div>
+</section>
+
+<section id="lobby" class="screen">
+  <h1 id="lobbyTitle">Waiting room</h1>
+  <div class="panel" style="text-align:center">
+    <div class="small">Room code</div><div class="code" id="lobbyCode">----</div>
+    <div class="row" style="justify-content:center;margin-top:8px"><button class="btn ghost" id="copyLink" style="flex:0 1 auto">Copy invite link</button></div>
+  </div>
+  <div class="panel"><ul class="plist" id="plist"></ul></div>
+  <div class="panel" id="specPanel" style="display:none"><div class="small" id="specTitle"></div><div id="specNames" class="small"></div></div>
+  <div class="panel" id="settings"></div>
+  <div class="hint" id="lobbyHint"></div>
+  <div class="row"><button class="btn" id="start">Start game</button><button class="btn" id="joinTable" style="display:none">Take a seat</button><button class="btn ghost" data-leave>Leave room</button></div>
+</section>
+
+<section id="game" class="screen">
+  <div class="gh"><div><h1 class="gt">Rung</h1><div class="gs" id="gsub"></div></div><div class="gbtns"><button class="rbtn eye" id="eye" aria-label="Spectators" style="display:none"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 12S5.5 5 12 5s10.5 7 10.5 7-4 7-10.5 7S1.5 12 1.5 12Z"/><circle cx="12" cy="12" r="3"/></svg><b id="eyeN"></b></button><button class="rbtn" data-leave aria-label="Leave room">Leave</button></div></div>
+  <div class="eyepop" id="eyePop"></div>
+  <div class="rhud" id="rhud"></div>
+  <div class="chips" id="seats"></div>
+  <div class="otable"><div class="oval"><div class="center rungc" id="rtrick"></div><div class="trumpbadge" id="tbadge"></div></div><div id="ring"></div></div>
+  <div class="pillrow"><span class="pill" id="ev"></span></div>
+  <div class="gpanel" id="reveal" style="display:none"></div>
+  <div class="gpanel" id="panel"><div class="gp-t" id="pt"></div><div class="gp-s" id="hint"></div><div class="ctrl" id="rungCtrl"></div></div>
+  <div class="hand-lbl"><span class="pill">Your hand · only you</span></div>
+  <div class="hand" id="hand"></div>
+</section>
+
+<div class="modal" id="trumpModal" role="dialog" aria-modal="true" aria-labelledby="tmTitle"><div class="tbox">
+  <h2 id="tmTitle">Choose the Rung</h2><p class="small" id="tmSub">Pick the trump suit. You can see your first five cards.</p>
+  <div class="tfive" id="tFive"></div>
+  <div class="flash" id="flash" role="group" aria-label="Trump suit"></div>
+  <button class="btn" id="tConfirm" disabled>Pick a suit</button><div class="small" id="tTimer" style="margin-top:6px"></div>
+</div></div>
+<div class="modal" id="over"><div class="box"><h2 id="overTitle"></h2><p id="overSub" class="small"></p>
+  <div class="row" style="margin-top:12px"><button class="btn" id="again">Play again</button><button class="btn" id="joinTable2" style="display:none">Join next game</button><button class="btn ghost" data-leave>Leave</button></div>
+  <p class="small" id="overWait" style="display:none">Waiting for the host to start a new game…</p></div></div>
+
+<button id="chatBtn" aria-label="Chat">💬<b id="chatBadge" style="position:absolute;top:-6px;right:-6px;background:#ff5252;border-radius:10px;font-size:12px;min-width:20px;padding:1px 5px;display:none"></b></button>
+<div id="chat"><div id="chatLog"></div>
+  <form id="chatForm"><input id="chatIn" maxlength="120" placeholder="Say something…" autocomplete="off"><button class="btn" style="padding:8px 12px">Send</button></form>
+  <div class="emojis" id="emojis"><button>😂</button><button>😢</button><button>😉</button><button>😡</button><button>😮</button><button>👏</button><button>🔥</button><button>👍</button></div></div>
+<div id="floaters"></div>
+<section class="seo" id="about-game">
+<h2>About Rung online</h2>
+<p>Rung — also spelled Rang and known as Court Piece — is a trick-taking card game played across Pakistan and South Asia. Four players form two partnerships, with teammates sitting opposite each other, and each team tries to win at least <strong>seven of the thirteen tricks</strong> in a deal. This page lets you play it in real time with three friends, right in your browser.</p>
+<p>The twist is the <strong>Rung</strong>: after the first five cards are dealt, the player to the dealer’s right looks at them and names the trump suit. Any trump card beats every card of another suit, so choosing well can decide the whole deal. Read the <a href="/games/rung">full rules and strategy guide</a> for the details.</p>
+<h2>Features</h2>
+<ul>
+<li><strong>Rooms for exactly four players</strong> with a four-letter code and a one-tap invite link; spectators can watch.</li>
+<li><strong>Trump flashcards</strong> — a pop-up where the caller picks the Rung from their first five cards.</li>
+<li><strong>Full rules enforced by the server</strong>: follow suit, highest trump wins, first to seven tricks, Court bonus.</li>
+<li><strong>Match scoring</strong> to 3, 5, 7 or 10 points; the losing team deals next.</li>
+<li><strong>30-second timer</strong> per move and automatic play for anyone who drops out.</li>
+<li><strong>Quick emoji reactions</strong> that float over the table.</li>
+</ul>
+<h2>Controls</h2>
+<table>
+<tr><th>Action</th><th>How</th></tr>
+<tr><td>Create or join a room</td><td>Enter your name, then press <em>Create a room</em>, or type a friend's code and press <em>Join room</em>. You need four players to start.</td></tr>
+<tr><td>Choose the Rung</td><td>When it is your turn to call, tap a suit flashcard, then press <em>Confirm</em>.</td></tr>
+<tr><td>Play a card</td><td>Tap a card to select it, then press <em>Play</em>. Cards you are not allowed to play are dimmed.</td></tr>
+</table>
+<h2>Tips for your first game</h2>
+<p>Call the suit you hold most of, especially if it has high cards. Do not waste a high card when your partner is already winning the trick, and remember which trumps have been played.</p>
+<p class="small" style="opacity:.7"><a href="/">Home</a> · <a href="/blog">Blog</a> · <a href="/about">About</a> · <a href="/privacy">Privacy policy</a> · <a href="/terms">Terms</a></p>
+</section>
+<script src="/sfx.js"></script>
+<script src="/multi.js"></script>
+<script src="/site.js" defer></script>
+</body>
+</html>

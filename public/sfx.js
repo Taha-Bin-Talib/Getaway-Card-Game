@@ -57,7 +57,7 @@
 
   /* game-state feed: turns server events and turn changes into sounds (the first state after joining is silent) */
   var seeded = false, lastSeq = null, wasMyTurn = false, wasOver = false;
-  var EVENT_SOUND = { thulla: 'thulla', duel: 'duel', pick: 'pick', forfeit: 'forfeit', claim: 'card', call: 'call', draw: 'pick', start: 'deal' };
+  var EVENT_SOUND = { thulla: 'thulla', duel: 'duel', pick: 'pick', forfeit: 'forfeit', claim: 'card', call: 'call', draw: 'pick', start: 'deal', trump: 'duel', trick: 'pick', court: 'win', deal: 'turn' };
   function feed(s) {
     var seq = s.event ? s.event.seq : null;
     if (!seeded) { seeded = true; lastSeq = seq; wasMyTurn = !!s.myTurn; wasOver = !!s.over; return; }

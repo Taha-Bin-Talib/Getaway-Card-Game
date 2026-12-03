@@ -1,6 +1,6 @@
 'use strict';
-// Bluff and Jack Thief, played through the multi-game room layer (multi/rooms.js). Thulla keeps its own server code in ../server.js.
-const list = [require('./bluff'), require('./jackthief')];
+// Bluff, Jack Thief and Rung, played through the multi-game room layer (multi/rooms.js). Thulla keeps its own server code in ../server.js.
+const list = [require('./bluff'), require('./jackthief'), require('./rung')];
 const map = new Map(list.map(g => [g.id, g]));
 
 module.exports = {

@@ -187,3 +187,51 @@ h1{letter-spacing:.5px}h1 span{color:var(--gold)}
 body.spec #hand,body.spec #bluffCtrl,body.spec #jackCtrl{display:none}
 body.spec .hand-lbl .pill{border-color:var(--line);color:var(--txt)}
 #game{position:relative}
+
+/* ───────── Rung ───────── */
+.rhud{display:flex;align-items:stretch;gap:6px;margin:0 0 6px;flex:none}
+.rteam{flex:1 1 0;min-width:0;background:rgba(0,0,0,.32);border:1px solid var(--line);border-radius:12px;padding:5px 8px;text-align:center;display:flex;flex-direction:column;gap:1px}
+.rteam.mine{border-color:var(--gold)}
+.rteam b{font-size:.78rem;letter-spacing:.04em;text-transform:uppercase;color:var(--gold)}
+.rteam .rn{font-size:.78rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted)}
+.rteam .rs{font-size:.8rem;font-weight:700}
+.pips{display:flex;gap:3px;justify-content:center;margin:2px 0}
+.pips i{width:9px;height:9px;border-radius:50%;border:1.5px solid rgba(255,255,255,.4);transition:background .25s,transform .25s}
+.pips i.on{background:var(--gold);border-color:var(--gold);transform:scale(1.15)}
+.rmid{display:flex;flex-direction:column;justify-content:center;align-items:center;font-size:.8rem;font-weight:700;min-width:62px;line-height:1.25}
+.seatp.t0 .av{box-shadow:0 0 0 2px rgba(245,197,66,.55)}
+.seatp.t1 .av{box-shadow:0 0 0 2px rgba(120,190,255,.55)}
+.seatp.t0.turn .av,.seatp.t1.turn .av{box-shadow:0 0 0 3px var(--gold),0 0 14px rgba(245,197,66,.6)}
+.center.rungc{display:block;padding:0;--cw:min(11vw,46px)}
+.trumpbadge{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:56px;height:56px;border-radius:50%;border:2px solid rgba(245,197,66,.55);background:rgba(0,0,0,.28);display:none;flex-direction:column;align-items:center;justify-content:center;color:#fff;z-index:0;pointer-events:none}
+.trumpbadge.on{display:flex}.trumpbadge.red{color:#ff8a8a}
+.trumpbadge .tsv .su{width:26px;height:26px;display:block;margin:0}
+.trumpbadge small{font-size:.58rem;letter-spacing:.12em;text-transform:uppercase;opacity:.85;line-height:1}
+.card.tc{position:absolute;transform:translate(-50%,-50%) rotate(var(--rot,0deg));animation:tcIn .38s cubic-bezier(.22,1,.36,1) backwards;z-index:1}
+.card.tc.win{box-shadow:0 0 0 3px var(--gold),0 0 18px rgba(245,197,66,.8);z-index:2}
+.card.tc.sweep{animation:tcOut .36s cubic-bezier(.5,0,.8,.4) forwards}
+@keyframes tcIn{from{opacity:0;transform:translate(calc(-50% + var(--fx)),calc(-50% + var(--fy))) rotate(calc(var(--rot,0deg) + 25deg)) scale(.7)}to{opacity:1;transform:translate(-50%,-50%) rotate(var(--rot,0deg)) scale(1)}}
+@keyframes tcOut{to{opacity:0;transform:translate(calc(-50% + var(--fx)),calc(-50% + var(--fy))) rotate(var(--rot,0deg)) scale(.55)}}
+
+/* trump flashcards */
+.tbox{background:#0a3d29;border:2px solid var(--gold);border-radius:20px;padding:18px 16px 16px;max-width:430px;width:100%;text-align:center;max-height:94dvh;overflow:auto}
+.tbox h2{margin:0 0 2px;color:var(--gold)}
+.tfive{display:flex;justify-content:center;gap:4px;margin:10px 0 12px;--cw:min(13vw,48px)}
+.flash{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px;perspective:900px}
+.fc{background:none;border:0;padding:0;cursor:pointer;aspect-ratio:3/4.2;animation:fcIn .5s cubic-bezier(.22,1,.36,1) backwards;animation-delay:var(--d,0ms);color:#101418;font:inherit}
+.fc.red{--sc:#d32f2f}
+.fc-in{position:relative;display:block;width:100%;height:100%;transform-style:preserve-3d;transition:transform .55s cubic-bezier(.4,.2,.2,1)}
+.fc.flip .fc-in{transform:rotateY(180deg)}
+.fc-f,.fc-b{position:absolute;inset:0;border-radius:12px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px}
+.fc-f{background:#fff;color:var(--sc,#101418);box-shadow:0 4px 10px rgba(0,0,0,.4)}
+.fc-b{background:linear-gradient(160deg,#f7d56a,#e0a920);color:#3b2a00;transform:rotateY(180deg);box-shadow:0 0 0 3px #fff,0 0 20px rgba(245,197,66,.7)}
+.fc .fc-s .su{width:2.1em;height:2.1em;display:block;margin:0 auto}
+.fc-f b,.fc-b b{font-size:.85rem}.fc small{font-size:.68rem;opacity:.8;line-height:1.15}
+.fc:focus-visible .fc-f{outline:3px solid var(--gold)}
+@keyframes fcIn{from{opacity:0;transform:translateY(24px) rotate(-6deg) scale(.85)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.card.tc,.card.tc.sweep,.fc{animation:none}.fc-in{transition:none}}
+@media(max-height:640px){.tfive{display:none}}
+
+body[data-game=rung] #seats{display:none}
+body[data-game=rung] .center.rungc{--cw:min(9.6vw,40px)}
+body[data-game=rung] .otable{min-height:250px}
