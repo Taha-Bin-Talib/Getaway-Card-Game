@@ -2,8 +2,8 @@
 (function () {
 'use strict';
 const GAME = document.body.dataset.game;                 // 'bluff' | 'jackthief'
-const SLUG = { bluff: 'bluff', jackthief: 'jack-thief' };
-const TITLE = { bluff: 'Bluff', jackthief: 'Jack Thief' };
+const SLUG = { bluff: 'bluff', jackthief: 'jack-thief', rung: 'rung' };
+const TITLE = { bluff: 'Bluff', jackthief: 'Jack Thief', rung: 'Rung' };
 const SVGP = {"H": "<path d=\"M50 92C18 66 4 49 4 30 4 14 16 4 30 4 40 4 47 10 50 18 53 10 60 4 70 4 84 4 96 14 96 30 96 49 82 66 50 92Z\"/>", "D": "<path d=\"M50 2C60 22 76 38 94 50 76 62 60 78 50 98 40 78 24 62 6 50 24 38 40 22 50 2Z\"/>", "S": "<path d=\"M50 3C58 24 92 42 92 64 92 78 81 86 69 86 61 86 55 82 52 77 52 87 56 93 63 97L37 97C44 93 48 87 48 77 45 82 39 86 31 86 19 86 8 78 8 64 8 42 42 24 50 3Z\"/>", "C": "<circle cx=\"50\" cy=\"28\" r=\"22\"/><circle cx=\"26\" cy=\"62\" r=\"22\"/><circle cx=\"74\" cy=\"62\" r=\"22\"/><path d=\"M44 52H56C56 76 60 88 68 97H32C40 88 44 76 44 52Z\"/>"};
 const suitSvg = s => `<svg class="su" viewBox="0 0 100 100" aria-hidden="true" fill="currentColor">${SVGP[s]}</svg>`;
 const RN = { 11: 'J', 12: 'Q', 13: 'K', 14: 'A' }, SYM = { S: '♠', H: '♥', D: '♦', C: '♣' };
@@ -71,12 +71,12 @@ function render() {
   if (S.phase === 'lobby') { SFX.reset(); return renderLobby(); }
   show('game'); $('over').classList.toggle('on', S.phase === 'over');
   renderSeats(); renderTimer();
-  (GAME === 'bluff' ? renderBluff : renderJack)();
-  if (isSpec()) { sel = []; $('hand').textContent = ''; $('bluffCtrl') && ($('bluffCtrl').textContent = ''); $('jackCtrl') && ($('jackCtrl').textContent = ''); document.querySelector('.hand-lbl .pill').textContent = '👁 You’re spectating — no cards are shown'; $('panel').style.display = $('hint').textContent || ($('pt') && $('pt').textContent) ? '' : 'none'; }
+  (GAME === 'bluff' ? renderBluff : GAME === 'rung' ? renderRung : renderJack)();
+  if (isSpec()) { sel = []; $('hand').textContent = ''; $('bluffCtrl') && ($('bluffCtrl').textContent = ''); $('jackCtrl') && ($('jackCtrl').textContent = ''); $('rungCtrl') && ($('rungCtrl').textContent = ''); document.querySelector('.hand-lbl .pill').textContent = '👁 You’re spectating — no cards are shown'; $('panel').style.display = $('hint').textContent || ($('pt') && $('pt').textContent) ? '' : 'none'; }
   else document.querySelector('.hand-lbl .pill').textContent = 'Your hand · only you';
   if (S.phase === 'over') renderOver();
   renderEye();
-  if (S.g && S.you) SFX.feed({ event: S.g.event, myTurn: S.g.turn === me, over: S.phase === 'over', lost: GAME === 'bluff' ? S.g.loserId === me : S.g.thiefId === me, spec: isSpec() });
+  if (S.g && S.you) SFX.feed({ event: S.g.event, myTurn: S.g.turn === me, over: S.phase === 'over', lost: GAME === 'bluff' ? S.g.loserId === me : GAME === 'rung' ? S.g.winnerTeam !== S.g.team : S.g.thiefId === me, spec: isSpec() });
 }
 const isSpec = () => !!(S && S.you && S.you.spectator);
 function renderEye() {
@@ -91,7 +91,7 @@ function renderJoin() {
   const sp = isSpec(), j = sp ? S.you.join : null, n = S.players.length;
   const b = $('joinTable'), b2 = $('joinTable2');
   b.style.display = sp && S.phase === 'lobby' ? '' : 'none';
-  if (sp && S.phase === 'lobby') { b.disabled = j !== 'now'; b.textContent = j === 'now' ? 'Take a seat' : `Table full (${n}/8)`; b.onclick = () => send({ t: 'joinTable' }); }
+  if (sp && S.phase === 'lobby') { b.disabled = j !== 'now'; b.textContent = j === 'now' ? 'Take a seat' : `Table full (${n}/${(catalog.find(c => c.id === GAME) || { max: 8 }).max > 8 ? 8 : Math.min(8, (catalog.find(c => c.id === GAME) || { max: 8 }).max)})`; b.onclick = () => send({ t: 'joinTable' }); }
   b2.style.display = sp && S.phase === 'over' ? '' : 'none';
   if (sp && S.phase === 'over') { b2.textContent = j === 'queued' ? 'In line for next game ✓ (tap to cancel)' : 'Join next game'; b2.onclick = () => send({ t: 'joinTable' }); }
 }
@@ -120,7 +120,7 @@ function renderLobby() {
   $('specPanel').style.display = sp.length ? '' : 'none'; $('specTitle').textContent = '👁 Spectating (' + sp.length + '/2)'; $('specNames').textContent = sp.map(q => q.name + (q.id === me ? ' (you)' : '')).join(', ');
   const start = $('start'); start.style.display = host && !spec ? '' : 'none'; start.disabled = S.players.length < eng.min;
   renderJoin(); renderEye();
-  if (spec) { $('lobbyHint').textContent = S.you.join === 'now' ? 'You’re spectating. A seat is free — you can take it.' : 'You’re spectating. The table is full (8/8).'; return; }
+  if (spec) { $('lobbyHint').textContent = S.you.join === 'now' ? 'You’re spectating. A seat is free — you can take it.' : `You’re spectating. The table is full (${S.players.length}/${eng.max}).`; return; }
   $('lobbyHint').textContent = S.players.length < eng.min ? `${TITLE[GAME]} needs at least ${eng.min} players — share the code or invite link.` : (host ? 'Everyone here? Press Start.' : 'Waiting for the host to start…');
 }
 
@@ -134,7 +134,7 @@ function renderSeats() {
     const sd = g.seats.find(x => x.id === p.id) || {};
     const turn = g.turn === p.id || (g.pick && g.pick.pid === p.id);
     const done = sd.out || (sd.count === 0 && S.phase !== 'lobby' && GAME === 'bluff');
-    const sub = sd.count === 0 ? (GAME === 'bluff' ? 'safe ✓' : 'out ✓') : (GAME === 'jackthief' && g.stage === 'sort' && sd.ready ? '✓ done' : String(sd.count));
+    const sub = GAME === 'rung' ? sd.count + ' cards' : sd.count === 0 ? (GAME === 'bluff' ? 'safe ✓' : 'out ✓') : (GAME === 'jackthief' && g.stage === 'sort' && sd.ready ? '✓ done' : String(sd.count));
     const c = el('div', 'chip' + (turn ? ' turn' : '') + (done ? ' out' : ''));
     c.appendChild(el('b', null, p.id === me ? 'You' : p.name)); c.appendChild(el('span', null, (!p.connected ? 'offline' : sub)));
     box.appendChild(c);
@@ -145,12 +145,12 @@ function renderSeats() {
     const done = sd.out || (sd.count === 0 && GAME === 'bluff');
     const ang = Math.PI / 2 + (i * 2 * Math.PI) / n;                        // me at bottom, clockwise
     const rx = 43, ry = 39 + (n > 6 ? 2 : 0);
-    const d = el('div', 'seatp' + (turn ? ' turn' : '') + (done ? ' out' : '') + (p.id === me ? ' me' : ''));
+    const d = el('div', 'seatp' + (GAME === 'rung' ? ' t' + (g.teams[0].includes(p.id) ? '0' : '1') : '') + (turn ? ' turn' : '') + (done ? ' out' : '') + (p.id === me ? ' me' : ''));
     d.style.left = (50 + rx * Math.cos(ang)) + '%'; d.style.top = (50 + ry * Math.sin(ang)) + '%';
     if (p.id !== me && sd.count > 0) { const mf = el('div', 'mf'); const k = Math.min(4, sd.count); for (let j = 0; j < k; j++) { const b = backEl(); b.style.setProperty('--r', ((j - (k - 1) / 2) * 9) + 'deg'); mf.appendChild(b); } d.appendChild(mf); }
     d.appendChild(el('div', 'av', (p.id === me ? 'T' : p.name[0] || '?').toUpperCase()));
     const np = el('div', 'np'); np.appendChild(el('b', null, p.id === me ? 'You' : p.name));
-    np.appendChild(el('span', null, sd.count === 0 ? (GAME === 'bluff' ? 'safe ✓' : 'out ✓') : (sd.count + ' cards')));
+    np.appendChild(el('span', null, GAME === 'rung' ? (sd.count + ' cards' + (g.team != null && p.id !== me && g.teams[g.team].includes(p.id) ? ' · partner' : '')) : sd.count === 0 ? (GAME === 'bluff' ? 'safe ✓' : 'out ✓') : (sd.count + ' cards')));
     d.appendChild(np);
     if (turn && g.timer && g.timer.pid === p.id) d.appendChild(timerBar(g.timer.ms));
     ring.appendChild(d);
@@ -242,10 +242,105 @@ function renderJack() {
   if (pairMode) { const d = el('button', 'btn green', 'Done'); d.disabled = y.pairs; d.title = y.pairs ? 'Throw your pairs first' : ''; d.onclick = () => act('done'); ct.appendChild(d); if (y.pairs) ct.appendChild(el('span', 'small', 'You still hold a pair')); }
 }
 
+
+/* ---------- RUNG ---------- */
+const HAND_SUITS = ['S', 'H', 'C', 'D'], SUITN = { S: 'Spades', H: 'Hearts', D: 'Diamonds', C: 'Clubs' };
+const handSort = (a, b) => HAND_SUITS.indexOf(suit(a)) - HAND_SUITS.indexOf(suit(b)) || rank(b) - rank(a);
+let trumpKey = '', trumpPick = null, prevPlays = 0, rungEls = new Map(), rungTrickKey = 0, lastWinnerRel = 0;
+const teamNames = (g, t) => g.teams[t].map(id => (id === me ? 'You' : nameOf(id))).join(' & ');
+const REL = [[50, 70], [30, 50], [50, 30], [70, 50]];          // where each seat's card lands in the middle (me, left, across, right)
+function relOf(id) { const n = S.players.length, mi = Math.max(0, S.players.findIndex(p => p.id === me)), i = S.players.findIndex(p => p.id === id); return (i - mi + n) % n; }
+function pips(n, cls) { const d = el('span', 'pips ' + cls); for (let i = 0; i < 7; i++) d.appendChild(el('i', i < n ? 'on' : '')); return d; }
+function renderRung() {
+  const g = S.g, y = g.you, my = g.turn === me, spec = isSpec(), mt = g.team;
+  // scoreboard
+  const hud = $('rhud'); hud.textContent = '';
+  const order = spec || mt == null ? [0, 1] : [mt, 1 - mt];
+  order.forEach((t, k) => {
+    const c = el('div', 'rteam t' + t + (k === 0 && !spec ? ' mine' : '')); c.appendChild(el('b', null, spec ? `Team ${t + 1}` : k === 0 ? 'Your team' : 'Opponents'));
+    c.appendChild(el('span', 'rn', teamNames(g, t))); c.appendChild(pips(g.tricks[t], 't' + t));
+    c.appendChild(el('span', 'rs', `${g.score[t]} pt${g.score[t] === 1 ? '' : 's'}`)); hud.appendChild(c);
+    if (k === 0) { const m = el('div', 'rmid'); m.appendChild(el('span', null, `Deal ${g.dealNo}`)); m.appendChild(el('span', 'small', `first to ${g.target}`)); if (g.doubleSir) m.appendChild(el('span', 'small rpl', `Double Sir · pile ${g.pile}`)); hud.appendChild(m); }
+  });
+  // trump badge on the table
+  const tb = $('tbadge'); tb.textContent = ''; tb.className = 'trumpbadge' + (g.trump ? ' on' + (g.trump === 'H' || g.trump === 'D' ? ' red' : '') : '');
+  if (g.trump) { const sv = el('span', 'tsv'); sv.innerHTML = suitSvg(g.trump); tb.appendChild(sv); tb.appendChild(el('small', null, 'Rung')); tb.setAttribute('aria-label', 'Rung is ' + SUITN[g.trump]); }
+  // the trick in the middle (cards keep their element so only new ones animate in)
+  const box = $('rtrick'), plays = g.trick ? g.trick.plays : [];
+  if (!g.trick || (plays.length < prevPlays)) {                  // trick over: sweep towards the winner
+    const wr = lastWinnerRel; [...rungEls.values()].forEach(e => { e.style.setProperty('--fx', (REL[wr][0] - 50) * 2.2 + 'px'); e.style.setProperty('--fy', (REL[wr][1] - 50) * 2.2 + 'px'); e.classList.add('sweep'); setTimeout(() => e.remove(), 380); });
+    rungEls = new Map();
+  }
+  plays.forEach(pl => {
+    let e = rungEls.get(pl.card);
+    if (!e) {
+      const r = relOf(pl.pid); e = cardEl(pl.card); e.classList.add('tc'); e.style.left = REL[r][0] + '%'; e.style.top = REL[r][1] + '%';
+      e.style.setProperty('--fx', ((r === 1 ? -1 : r === 3 ? 1 : 0) * 90) + 'px'); e.style.setProperty('--fy', ((r === 0 ? 1 : r === 2 ? -1 : 0) * 90) + 'px'); e.style.setProperty('--rot', ((r * 37 + rank(pl.card) * 11) % 17 - 8) + 'deg');
+      e.title = nameOf(pl.pid); box.appendChild(e); rungEls.set(pl.card, e);
+    }
+    e.classList.toggle('win', !!g.trick.winner && g.trick.winner === pl.pid);
+  });
+  if (g.trick && g.trick.winner) lastWinnerRel = relOf(g.trick.winner);
+  if (plays.length > prevPlays) SFX.play('card');
+  prevPlays = plays.length;
+  // Double Sir: the pile of uncollected tricks
+  const pl = $('rpile'); pl.textContent = ''; pl.style.display = g.doubleSir && g.pile ? '' : 'none';
+  if (g.doubleSir && g.pile) { const k = Math.min(5, g.pile + 1); for (let i = 0; i < k; i++) { const b = backEl(); b.style.setProperty('--r', ((i - (k - 1) / 2) * 8) + 'deg'); b.style.setProperty('--x', ((i - (k - 1) / 2) * 3) + 'px'); pl.appendChild(b); } pl.appendChild(el('div', 'badge', g.pile)); pl.appendChild(el('small', null, g.pile === 1 ? 'trick in pile' : 'tricks in pile')); }
+  // result of a deal
+  const rv = $('reveal'); rv.textContent = ''; rv.style.display = g.stage === 'deal' && g.res ? 'block' : 'none';
+  if (g.stage === 'deal' && g.res) {
+    const r = g.res, won = mt === r.team, who = spec ? `Team ${r.team + 1}` : won ? 'Your team' : 'The opponents';
+    rv.appendChild(el('div', 'gp-t', r.court ? `COURT! ${who} won the first seven tricks` : `${who} won the deal ${r.tricks[r.team]}–${r.tricks[1 - r.team]}`));
+    rv.appendChild(el('div', 'gp-s', `+${r.pts} point${r.pts === 1 ? '' : 's'} · match ${g.score[0]}–${g.score[1]} (first to ${g.target}). The losing team deals next.`));
+  }
+  $('ev').textContent = g.event ? g.event.text : '';
+  // hand: tap to select, Play to confirm; cards that would break the follow-suit rule are dimmed
+  const hand = $('hand'), cards = y.hand.slice().sort(handSort), legal = y.legal || [];
+  drawHand(hand, cards, 1, { onTap: c => { if (!my || g.stage !== 'turn') return; if (!legal.includes(c)) { toast(g.trick && g.trick.leadSuit ? `Follow suit — play a ${SUITN[g.trick.leadSuit]} card.` : 'You can’t play that card.'); return; } toggleSel(c, 1); } });
+  [...hand.children].forEach((e, i) => { if (my && g.stage === 'turn' && !legal.includes(cards[i])) e.classList.add('dim'); });
+  const ct = $('rungCtrl'); ct.textContent = '';
+  let pt = '', hint = '';
+  if (my && g.stage === 'turn') { pt = g.trick && g.trick.plays.length ? `Your turn — ${SUITN[g.trick.leadSuit]} led` : 'Your turn to lead'; hint = g.trick && g.trick.plays.length ? 'Follow suit if you can. No card of that suit? Play a trump to win, or discard.' : 'Lead any card. Select it, then press Play.';
+    if (g.doubleSir && g.streak.pid === me && g.streak.n === 1) hint += ` Win this trick too and you collect the pile (${g.pile} so far).`;
+    const b = el('button', 'btn', sel.length ? 'Play card' : 'Select a card'); b.disabled = !sel.length; b.onclick = () => { const c = sel[0]; sel = []; act('play', { card: c }); }; ct.appendChild(b); }
+  else if (g.stage === 'trump') { pt = my ? '' : `${nameOf(g.callerId)} is choosing the Rung…`; }
+  else if (g.turn) { pt = `${nameOf(g.turn)} is thinking…`; }
+  $('pt').textContent = pt; $('hint').textContent = hint; $('panel').style.display = pt || hint ? '' : 'none';
+  renderTrumpModal();
+}
+/* the flashcards: four suit cards; tap one to flip it, then Confirm */
+function renderTrumpModal() {
+  const g = S.g, y = g.you, m = $('trumpModal'), on = !!y.choose && g.stage === 'trump' && !isSpec();
+  m.classList.toggle('on', on);
+  if (!on) { trumpKey = ''; trumpPick = null; return; }
+  const key = g.dealNo + ':' + me;
+  if (trumpKey !== key) {
+    trumpKey = key; trumpPick = null;
+    const five = $('tFive'); five.textContent = ''; y.hand.slice().sort(handSort).forEach(c => five.appendChild(cardEl(c, { mini: false })));
+    const fl = $('flash'); fl.textContent = '';
+    HAND_SUITS.forEach((s, i) => {
+      const n = y.hand.filter(c => suit(c) === s).length, red = s === 'H' || s === 'D';
+      const b = el('button', 'fc' + (red ? ' red' : '')); b.type = 'button'; b.dataset.s = s; b.style.setProperty('--d', i * 90 + 'ms'); b.setAttribute('aria-label', `${SUITN[s]}, you hold ${n}`);
+      b.innerHTML = `<span class="fc-in"><span class="fc-f"><span class="fc-s">${suitSvg(s)}</span><b>${SUITN[s]}</b><small>${n} in your hand</small></span><span class="fc-b"><span class="fc-s">${suitSvg(s)}</span><b>${SUITN[s]}</b><small>Make it the Rung?</small></span></span>`;
+      b.onclick = () => { trumpPick = s; paintTrump(); };
+      fl.appendChild(b);
+    });
+    paintTrump();
+  }
+  const t = $('tTimer'); if (g.timer) { clearInterval(trumpTick); let ms = g.timer.ms; const f = () => { t.textContent = `${Math.ceil(Math.max(0, ms) / 1000)}s left`; ms -= 1000; }; f(); trumpTick = setInterval(f, 1000); }
+}
+let trumpTick = null;
+function paintTrump() {
+  document.querySelectorAll('#flash .fc').forEach(b => b.classList.toggle('flip', b.dataset.s === trumpPick));
+  const c = $('tConfirm'); c.disabled = !trumpPick; c.textContent = trumpPick ? `Make ${SYM[trumpPick]} ${SUITN[trumpPick]} the Rung` : 'Pick a suit';
+}
+$('tConfirm').onclick = () => { if (trumpPick) { act('trump', { suit: trumpPick }); trumpPick = null; } };
+
 /* ---------- game over ---------- */
 function renderOver() {
   const g = S.g, host = S.hostId === me; let t = '', sub = '';
   if (GAME === 'bluff') { t = g.loserId === me ? 'You lost this one' : `${nameOf(g.loserId)} is the Bluff loser`; sub = g.loserId === me ? 'You were left holding cards. Better luck next time!' : (g.winnerId === me ? 'You got out first — well played!' : 'You got out safely.'); }
+  else if (GAME === 'rung') { const won = g.team === g.winnerTeam; t = isSpec() ? `Team ${g.winnerTeam + 1} wins the match` : won ? 'Your team wins the match!' : 'The other team wins the match'; sub = `Final score ${g.score[g.winnerTeam]}–${g.score[1 - g.winnerTeam]} · ${teamNames(g, g.winnerTeam)}`; }
   else { t = g.thiefId ? (g.thiefId === me ? 'You are the Jack Thief!' : `${nameOf(g.thiefId)} is the Jack Thief!`) : 'Nobody holds the Jack — a draw!'; sub = g.thiefId === me ? 'You were left holding the unpaired Jack.' : 'You got rid of all your cards.'; }
   if (isSpec()) { sub = 'You were spectating.'; if (GAME === 'jackthief' && !g.thiefId) t = t; }
   $('overTitle').textContent = t; $('overSub').textContent = sub;

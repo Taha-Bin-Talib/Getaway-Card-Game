@@ -4,11 +4,11 @@
 
 const SITE_NAME = 'Jack of All';
 const PAGES = [   // [clean path, priority, change frequency]
-  ['/', 1.0, 'weekly'], ['/games/bhabhi-thulla', 0.9, 'monthly'], ['/games/bluff', 0.9, 'monthly'], ['/games/jack-thief', 0.9, 'monthly'],
-  ['/play', 0.8, 'monthly'], ['/play/bluff', 0.8, 'monthly'], ['/play/jack-thief', 0.8, 'monthly'],
+  ['/', 1.0, 'weekly'], ['/games/bhabhi-thulla', 0.9, 'monthly'], ['/games/bluff', 0.9, 'monthly'], ['/games/jack-thief', 0.9, 'monthly'], ['/games/rung', 0.9, 'monthly'],
+  ['/play', 0.8, 'monthly'], ['/play/bluff', 0.8, 'monthly'], ['/play/jack-thief', 0.8, 'monthly'], ['/play/rung', 0.8, 'monthly'],
   ['/blog', 0.6, 'weekly'], ['/about', 0.4, 'yearly'], ['/privacy', 0.2, 'yearly'], ['/terms', 0.2, 'yearly'],
 ];
-const GAME_NAMES = { '/play': 'Bhabhi Thulla', '/play/bluff': 'Bluff', '/play/jack-thief': 'Jack Thief' };
+const GAME_NAMES = { '/play': 'Bhabhi Thulla', '/play/bluff': 'Bluff', '/play/jack-thief': 'Jack Thief', '/play/rung': 'Rung' };
 
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 const attr = (html, re) => { const m = html.match(re); return m ? m[1] : ''; };
@@ -60,7 +60,7 @@ function enhance(html, cleanPath, base, mtime) {
       inLanguage: 'en', author: { '@type': 'Organization', name: SITE_NAME }, publisher: { '@type': 'Organization', name: SITE_NAME, logo: { '@type': 'ImageObject', url: base + '/img/logo-192.png' } } }));
   } else if (GAME_NAMES[cleanPath]) {
     add.push(ld({ '@context': 'https://schema.org', '@type': 'WebApplication', name: `${GAME_NAMES[cleanPath]} Online`, url, description: desc, applicationCategory: 'GameApplication', operatingSystem: 'Any (web browser)',
-      genre: 'Card game', numberOfPlayers: { '@type': 'QuantitativeValue', minValue: cleanPath === '/play/jack-thief' ? 2 : 3, maxValue: 8 }, isAccessibleForFree: true, offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }, publisher: { '@type': 'Organization', name: SITE_NAME } }));
+      genre: 'Card game', numberOfPlayers: { '@type': 'QuantitativeValue', minValue: cleanPath === '/play/jack-thief' ? 2 : cleanPath === '/play/rung' ? 4 : 3, maxValue: cleanPath === '/play/rung' ? 4 : 8 }, isAccessibleForFree: true, offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }, publisher: { '@type': 'Organization', name: SITE_NAME } }));
   }
   if (crumbLd.length > 1) add.push(ld({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: crumbLd }));
   // crawlable fallback for the JS game pages
