@@ -629,6 +629,7 @@ const zlib = require('zlib');
 const GZIP = new Set(['.html', '.js', '.css', '.svg', '.txt', '.xml', '.ico']);
 const cacheCtl = ext => ext === '.html' ? 'public, max-age=0, must-revalidate'
   : ext === '.css' || ext === '.js' ? 'public, max-age=0, must-revalidate' : 'public, max-age=604800';   // revalidated each visit (ETag -> 304), so new game pickers and fixes appear straight away
+const BOOT_V = Date.now().toString(36);                       // new URL for every script/stylesheet on each deploy, so no browser can hold an old copy
 const pageCache = new Map();                                  // enhanced html, keyed by host + file + mtime
 
 function sendHttp(req, res, code, type, body, extra = {}) {
@@ -672,7 +673,7 @@ const server = http.createServer((req, res) => {
       if (ext === '.html') {
         const key = base + '|' + f + '|' + st.mtimeMs;
         let html = pageCache.get(key);
-        if (!html) { if (pageCache.size > 200) pageCache.clear(); html = seo.enhance(d.toString('utf8'), clean, base, st.mtimeMs); pageCache.set(key, html); }
+        if (!html) { if (pageCache.size > 200) pageCache.clear(); html = seo.enhance(d.toString('utf8'), clean, base, st.mtimeMs).replace(/((?:src|href)="\/[^"?]+\.(?:js|css))"/g, '$1?v=' + BOOT_V + '"'); pageCache.set(key, html); }
         return sendHttp(req, res, 200, type, html, { ext, headers, etag: etag + '-' + require('crypto').createHash('md5').update(base).digest('hex').slice(0, 6) });
       }
       sendHttp(req, res, 200, type, d, { ext, headers, etag });
