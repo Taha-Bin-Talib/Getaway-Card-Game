@@ -209,9 +209,9 @@ body.spec .hand-lbl .pill{border-color:var(--line);color:var(--txt)}
 .trumpbadge small{font-size:.58rem;letter-spacing:.12em;text-transform:uppercase;opacity:.85;line-height:1}
 .card.tc{position:absolute;transform:translate(-50%,-50%) rotate(var(--rot,0deg));animation:tcIn .38s cubic-bezier(.22,1,.36,1) backwards;z-index:1}
 .card.tc.win{box-shadow:0 0 0 3px var(--gold),0 0 18px rgba(245,197,66,.8);z-index:2}
-.card.tc.sweep{animation:tcOut .36s cubic-bezier(.5,0,.8,.4) forwards}
+.card.tc.sweep{animation:tcOut .5s cubic-bezier(.45,0,.9,.5) forwards;box-shadow:0 0 0 3px var(--gold),0 0 18px rgba(245,197,66,.8)}
 @keyframes tcIn{from{opacity:0;transform:translate(calc(-50% + var(--fx)),calc(-50% + var(--fy))) rotate(calc(var(--rot,0deg) + 25deg)) scale(.7)}to{opacity:1;transform:translate(-50%,-50%) rotate(var(--rot,0deg)) scale(1)}}
-@keyframes tcOut{to{opacity:0;transform:translate(calc(-50% + var(--fx)),calc(-50% + var(--fy))) rotate(var(--rot,0deg)) scale(.55)}}
+@keyframes tcOut{to{opacity:0;transform:translate(calc(-50% + var(--fx)),calc(-50% + var(--fy))) rotate(calc(var(--rot,0deg) + 200deg)) scale(.6)}}
 
 /* trump flashcards */
 .tbox{background:#0a3d29;border:2px solid var(--gold);border-radius:20px;padding:18px 16px 16px;max-width:430px;width:100%;text-align:center;max-height:94dvh;overflow:auto}
@@ -241,3 +241,4 @@ body[data-game=rung] .otable{min-height:250px}
 .rpile .badge{position:absolute;right:-4px;top:-6px;background:var(--gold);color:#3b2a00;border-radius:999px;min-width:20px;padding:0 5px;font-size:.78rem;font-weight:800;z-index:3}
 .rpile small{position:absolute;left:50%;bottom:-2px;transform:translateX(-50%);font-size:.6rem;white-space:nowrap;opacity:.85}
 .rpl{color:var(--gold)}
+body[data-game=rung] .hand{--cw:min(12.2vw,50px);gap:5px 4px}

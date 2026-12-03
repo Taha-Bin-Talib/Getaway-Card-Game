@@ -268,7 +268,9 @@ function renderRung() {
   // the trick in the middle (cards keep their element so only new ones animate in)
   const box = $('rtrick'), plays = g.trick ? g.trick.plays : [];
   if (!g.trick || (plays.length < prevPlays)) {                  // trick over: sweep towards the winner
-    const wr = lastWinnerRel; [...rungEls.values()].forEach(e => { e.style.setProperty('--fx', (REL[wr][0] - 50) * 2.2 + 'px'); e.style.setProperty('--fy', (REL[wr][1] - 50) * 2.2 + 'px'); e.classList.add('sweep'); setTimeout(() => e.remove(), 380); });
+    const wr = lastWinnerRel, W = box.offsetWidth || 300, H = box.offsetHeight || 250, T = [[50, 118], [-18, 50], [50, -18], [118, 50]][wr];
+    [...rungEls.values()].forEach((e, i) => { const px = parseFloat(e.style.left), py = parseFloat(e.style.top); e.style.setProperty('--fx', (T[0] - px) * W / 100 + 'px'); e.style.setProperty('--fy', (T[1] - py) * H / 100 + 'px'); e.style.animationDelay = i * 45 + 'ms'; e.classList.add('sweep'); setTimeout(() => e.remove(), 700); });
+    if (rungEls.size) SFX.play('card');
     rungEls = new Map();
   }
   plays.forEach(pl => {
@@ -296,13 +298,13 @@ function renderRung() {
   $('ev').textContent = g.event ? g.event.text : '';
   // hand: tap to select, Play to confirm; cards that would break the follow-suit rule are dimmed
   const hand = $('hand'), cards = y.hand.slice().sort(handSort), legal = y.legal || [];
-  drawHand(hand, cards, 1, { onTap: c => { if (!my || g.stage !== 'turn') return; if (!legal.includes(c)) { toast(g.trick && g.trick.leadSuit ? `Follow suit — play a ${SUITN[g.trick.leadSuit]} card.` : 'You can’t play that card.'); return; } toggleSel(c, 1); } });
+  drawHand(hand, cards, 1, { onTap: c => { if (!my || g.stage !== 'turn') return; if (!legal.includes(c)) { toast(g.trick && g.trick.leadSuit ? `Follow suit — play a ${SUITN[g.trick.leadSuit]} card.` : 'You can’t play that card.'); return; } sel = []; act('play', { card: c }); } });
   [...hand.children].forEach((e, i) => { if (my && g.stage === 'turn' && !legal.includes(cards[i])) e.classList.add('dim'); });
   const ct = $('rungCtrl'); ct.textContent = '';
   let pt = '', hint = '';
-  if (my && g.stage === 'turn') { pt = g.trick && g.trick.plays.length ? `Your turn — ${SUITN[g.trick.leadSuit]} led` : 'Your turn to lead'; hint = g.trick && g.trick.plays.length ? 'Follow suit if you can. No card of that suit? Play a trump to win, or discard.' : 'Lead any card. Select it, then press Play.';
+  if (my && g.stage === 'turn') { pt = g.trick && g.trick.plays.length ? `Your turn — ${SUITN[g.trick.leadSuit]} led` : 'Your turn to lead'; hint = g.trick && g.trick.plays.length ? 'Tap a card to play it. Follow suit if you can; with none of that suit, play a trump to win or discard.' : 'Lead any card — tap it to play.';
     if (g.doubleSir && g.streak.pid === me && g.streak.n === 1) hint += ` Win this trick too and you collect the pile (${g.pile} so far).`;
-    const b = el('button', 'btn', sel.length ? 'Play card' : 'Select a card'); b.disabled = !sel.length; b.onclick = () => { const c = sel[0]; sel = []; act('play', { card: c }); }; ct.appendChild(b); }
+}
   else if (g.stage === 'trump') { pt = my ? '' : `${nameOf(g.callerId)} is choosing the Rung…`; }
   else if (g.turn) { pt = `${nameOf(g.turn)} is thinking…`; }
   $('pt').textContent = pt; $('hint').textContent = hint; $('panel').style.display = pt || hint ? '' : 'none';
