@@ -628,7 +628,7 @@ const seo = require('./seo');
 const zlib = require('zlib');
 const GZIP = new Set(['.html', '.js', '.css', '.svg', '.txt', '.xml', '.ico']);
 const cacheCtl = ext => ext === '.html' ? 'public, max-age=0, must-revalidate'
-  : ext === '.css' || ext === '.js' ? 'public, max-age=3600, stale-while-revalidate=86400' : 'public, max-age=604800';
+  : ext === '.css' || ext === '.js' ? 'public, max-age=0, must-revalidate' : 'public, max-age=604800';   // revalidated each visit (ETag -> 304), so new game pickers and fixes appear straight away
 const pageCache = new Map();                                  // enhanced html, keyed by host + file + mtime
 
 function sendHttp(req, res, code, type, body, extra = {}) {
