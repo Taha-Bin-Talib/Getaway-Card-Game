@@ -268,7 +268,9 @@ function renderRung() {
   // the trick in the middle (cards keep their element so only new ones animate in)
   const box = $('rtrick'), plays = g.trick ? g.trick.plays : [];
   if (!g.trick || (plays.length < prevPlays)) {                  // trick over: sweep towards the winner
-    const wr = lastWinnerRel; [...rungEls.values()].forEach(e => { e.style.setProperty('--fx', (REL[wr][0] - 50) * 2.2 + 'px'); e.style.setProperty('--fy', (REL[wr][1] - 50) * 2.2 + 'px'); e.classList.add('sweep'); setTimeout(() => e.remove(), 380); });
+    const wr = lastWinnerRel, W = box.offsetWidth || 300, H = box.offsetHeight || 250, T = [[50, 118], [-18, 50], [50, -18], [118, 50]][wr];
+    [...rungEls.values()].forEach((e, i) => { const px = parseFloat(e.style.left), py = parseFloat(e.style.top); e.style.setProperty('--fx', (T[0] - px) * W / 100 + 'px'); e.style.setProperty('--fy', (T[1] - py) * H / 100 + 'px'); e.style.animationDelay = i * 45 + 'ms'; e.classList.add('sweep'); setTimeout(() => e.remove(), 700); });
+    if (rungEls.size) SFX.play('card');
     rungEls = new Map();
   }
   plays.forEach(pl => {
