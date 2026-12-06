@@ -28,6 +28,7 @@ function enhance(html, cleanPath, base, mtime) {
   const has = re => re.test(html);
   const add = [];
   add.push(`<link rel="canonical" href="${url}">`);
+  if (has(/<title>/)) add.push('<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4628299378242231"\n     crossorigin="anonymous"></script>');   // Google AdSense, on every page that is a real page
   add.push(`<meta property="og:url" content="${url}">`, `<meta property="og:site_name" content="${SITE_NAME}">`, '<meta property="og:locale" content="en_US">');
   if (!has(/property="og:title"/)) add.push(`<meta property="og:title" content="${title}">`);
   if (!has(/property="og:description"/) && desc) add.push(`<meta property="og:description" content="${desc}">`);
