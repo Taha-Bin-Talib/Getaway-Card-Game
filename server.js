@@ -201,7 +201,7 @@ function resolveNormal(room) {
   const plays = t.plays.slice();
   room.stage = 'settle'; room.turn = null; room.consent = null;
   room.settle = { kind: 'discard', toId: null, bestPid: winner.id, text: `${winner.name} wins the trick` };
-  if (t.first) setEvent(room, 'info', 'First round safe — cards discarded');
+  if (t.first) setEvent(room, 'info', 'First round safe - cards discarded');
   later(room, SETTLE_MS, () => {
     room.discarded += plays.length;
     room.lastTrick = { id: ++room.fxSeq, kind: 'discard', toId: null, plays };
@@ -212,7 +212,7 @@ function resolveNormal(room) {
 
 /* The winner of a discarded trick normally leads next.
    FINAL DUEL (exactly two players still in the game): if a player's LAST card wins the trick,
-   they are not safe — they must blindly pick one card from the other player's hand and lead it.
+   they are not safe - they must blindly pick one card from the other player's hand and lead it.
    If their last card LOSES the trick, they are out/safe and the game ends. */
 function afterDiscard(room, winner) {
   const live = nonOut(room);
@@ -236,7 +236,7 @@ function checkForfeit(room, lead, other, pick) {
   const hands = [lead.hand, other.hand], r = solve(hands, 0, pick);
   if (r.doomed === null) return false;
   const loser = r.doomed === 0 ? lead : other;
-  const text = `${loser.name} can’t win any more — throws in their cards!`;
+  const text = `${loser.name} can’t win any more - throws in their cards!`;
   room.stage = 'settle'; room.turn = null; room.consent = null; room.pick = null;
   room.settle = { kind: 'forfeit', toId: null, bestPid: null, loserId: loser.id, text };
   room.forfeit = { pid: loser.id, cards: sortHand(loser.hand.slice()) };
@@ -255,7 +255,7 @@ function startPick(room, picker, other) {
   room.stage = 'pick'; room.turn = picker.id; room.consent = null;
   room.pick = { pid: picker.id, fromId: other.id, perm: shuffle(other.hand.map((_, i) => i)) };
   room.turnUntil = Date.now() + TURN_MS;
-  setEvent(room, 'duel', `⚔ ${picker.name}'s last card won — picks a card from ${other.name}`);
+  setEvent(room, 'duel', `⚔ ${picker.name}'s last card won - picks a card from ${other.name}`);
   scheduleBot(room);
 }
 
@@ -288,7 +288,7 @@ function finishTrick(room, leader) {
   if (nonOut(room).length === 2 && checkForfeit(room, leader, room.players.find(p => !p.out && p !== leader), false)) return;
   if (!room.duelSeen && nonOut(room).length === 2) {
     room.duelSeen = true;
-    setEvent(room, 'duel', '⚔ Final duel — two players left!');
+    setEvent(room, 'duel', '⚔ Final duel - two players left!');
   }
   newTrick(room, leader, false);
 }
@@ -299,7 +299,7 @@ function endGame(room, loser) {
   room.loserId = loser ? loser.id : null;
   clearTimeout(room.timer); room.timer = null;
   if (loser) setEvent(room, 'over', `${loser.name} is the Bhabhi!`);
-  else setEvent(room, 'over', 'Nobody is the Bhabhi — draw!');
+  else setEvent(room, 'over', 'Nobody is the Bhabhi - draw!');
 }
 
 /* ---- hand requests: BEFORE you deal your card, and the asked player must agree ---- */
@@ -319,7 +319,7 @@ function doRequest(room, p) {
   if (!target) return 'You cannot request a hand right now.';
   p.requestedThisTurn = true;
   if (!target.connected) {
-    setEvent(room, 'request', `${target.name} is away — request declined`);
+    setEvent(room, 'request', `${target.name} is away - request declined`);
     return null;                                          // still your turn, just play
   }
   room.stage = 'consent'; room.turn = null;
@@ -377,14 +377,14 @@ function scheduleBot(room) {
     const due = Date.now() >= room.turnUntil - 5;
     if (p.connected && !due) return scheduleBot(room);          // player is back / not due yet
     if (stage === 'pick') {
-      if (p.connected) setEvent(room, 'info', `${p.name} ran out of time — a card was picked for them`);
+      if (p.connected) setEvent(room, 'info', `${p.name} ran out of time - a card was picked for them`);
       return void doPick(room, p, crypto.randomInt(room.pick.perm.length));
     }
     const legal = legalCards(room, p);
     if (!legal.length) return;
     if (p.connected) {
       const card = legal.reduce((a, b) => (rank(b) > rank(a) ? b : a));
-      setEvent(room, 'info', `${p.name} ran out of time — highest card played`);
+      setEvent(room, 'info', `${p.name} ran out of time - highest card played`);
       playCard(room, p, card);
     } else {
       playCard(room, p, legal[crypto.randomInt(legal.length)]);

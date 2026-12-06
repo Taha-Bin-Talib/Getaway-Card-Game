@@ -1,4 +1,4 @@
-/* Jack of All — sound effects, synthesised with the Web Audio API (no audio files) + a mute button beside Leave. */
+/* Jack of All - sound effects, synthesised with the Web Audio API (no audio files) + a mute button beside Leave. */
 (function () {
   var KEY = 'joa-muted', ctx = null, master = null, muted = false, btn = null;
   try { muted = localStorage.getItem(KEY) === '1'; } catch (e) {}
@@ -51,7 +51,7 @@
   function play(name) {
     if (muted) return;
     var fn = SOUNDS[name], c = audio();
-    if (!fn || !c || c.state !== 'running') return;       // the browser only allows sound after a tap — until then stay silent
+    if (!fn || !c || c.state !== 'running') return;       // the browser only allows sound after a tap - until then stay silent
     try { fn(c.currentTime + 0.01); } catch (e) {}
   }
 

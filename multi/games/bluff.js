@@ -1,5 +1,5 @@
 'use strict';
-// BLUFF — 3–10 players. All cards are dealt; the holder of A♠ opens.
+// BLUFF - 3–10 players. All cards are dealt; the holder of A♠ opens.
 // A round: the opener puts 1–4 cards face-down and names a rank ("2 Aces"). Then, one player at a time, the next
 // player may CALL BLUFF on the last play, ADD 1 to 4 more face-down cards to the pile (the claim grows, same rank),
 // or PASS. If everybody else passes, the player who made the last play gets another go (they can't call themselves):
@@ -7,7 +7,7 @@
 // is the pile thrown away and they open a new round.
 // A called play is revealed: if it was a lie the player who played it picks up the pile, otherwise the caller does.
 // Whoever picked up the pile, the CALLER opens the next round. A player who empties their hand without being caught is SAFE
-// (out of the game); play goes on until only one player still holds cards — that player loses.
+// (out of the game); play goes on until only one player still holds cards - that player loses.
 const crypto = require('crypto');
 const { later, setEvent, num } = require('../net');
 const { rank, sortHand, newDeck, rankName, rankWord } = require('../cards');
@@ -57,7 +57,7 @@ function start(room) {
   newDeck(copies).forEach((c, i) => room.players[i % room.players.length].hand.push(c));
   room.players.forEach(p => sortHand(p.hand));
   const starter = room.players.find(p => p.hand.includes('14S')) || room.players[0];
-  setEvent(room, 'start', `${starter.name} opens — choose a rank`);
+  setEvent(room, 'start', `${starter.name} opens - choose a rank`);
   setOpen(room, starter);
 }
 
@@ -100,11 +100,11 @@ function add(room, p, cards) {
   const prev = byId(room, g.last.pid);
   if (prev && prev !== p && prev.hand.length === 0) {       // nobody called their last cards: they are safe
     markOut(room, prev);
-    setEvent(room, 'info', `${prev.name} got rid of all their cards — safe!`);
+    setEvent(room, 'info', `${prev.name} got rid of all their cards - safe!`);
   }
   g.claim.count += cards.length;
   g.claim.by = p.id;
-  putCards(room, p, cards, `${p.name} adds ${cards.length} — now ${rankWord(g.claim.rank, g.claim.count)}`);
+  putCards(room, p, cards, `${p.name} adds ${cards.length} - now ${rankWord(g.claim.rank, g.claim.count)}`);
   giveTurnToResponder(room, p, p);
 }
 
@@ -119,7 +119,7 @@ function pass(room, p) {
     if (!adder.hand.length) return roundEnd(room);          // nothing left to add
     g.stage = 'respond'; g.turn = adder.id; g.own = true;   // everyone else passed: the adder may add again
     g.turnUntil = Date.now() + cfg.TURN_MS;
-    setEvent(room, 'info', `Everyone passed — ${adder.name} may add more or pass`);
+    setEvent(room, 'info', `Everyone passed - ${adder.name} may add more or pass`);
     return scheduleTurn(room);
   }
   giveTurnToResponder(room, p, adder);
@@ -134,7 +134,7 @@ function roundEnd(room) {
   markOut(room, adder);                                    // their (last) play stood: safe if hand is empty
   if (checkEnd(room)) return;
   const opener = adder.hand.length ? adder : nextAfter(room, adder, null);
-  setEvent(room, 'info', `Everyone passed — pile thrown away. ${opener.name} opens`);
+  setEvent(room, 'info', `Everyone passed - pile thrown away. ${opener.name} opens`);
   setOpen(room, opener);
 }
 
@@ -148,8 +148,8 @@ function call(room, caller) {
   g.stage = 'reveal'; g.turn = null;
   g.reveal = { callerId: caller.id, playerId: adder.id, cards: L.cards.slice(), truthful, loserId: loser.id, rank: g.claim.rank, taken };
   setEvent(room, 'call', truthful
-    ? `${caller.name} called — ${adder.name} told the truth! ${caller.name} takes ${taken} cards`
-    : `${caller.name} called — ${adder.name} was bluffing! ${adder.name} takes ${taken} cards`);
+    ? `${caller.name} called - ${adder.name} told the truth! ${caller.name} takes ${taken} cards`
+    : `${caller.name} called - ${adder.name} was bluffing! ${adder.name} takes ${taken} cards`);
   later(room, cfg.REVEAL_MS, () => {
     g.known[loser.id] = (g.known[loser.id] || []).concat(L.cards);   // the revealed cards are now public knowledge: the loser holds them
     loser.hand.push(...g.pile); sortHand(loser.hand);
@@ -168,7 +168,7 @@ function endGame(room, loser) {
   g.loserId = loser ? loser.id : null;
   const first = room.players.find(q => q.place === 1);
   g.winnerId = first ? first.id : null;
-  setEvent(room, 'over', loser ? `${loser.name} is left holding the cards — game over!` : 'Game over!');
+  setEvent(room, 'over', loser ? `${loser.name} is left holding the cards - game over!` : 'Game over!');
 }
 
 function bestRank(hand) {
@@ -195,13 +195,13 @@ function scheduleTurn(room) {
     if (stage === 'open') {
       if (p.connected) {
         const { r, cards } = bestRank(p.hand);
-        setEvent(room, 'info', `${p.name} ran out of time — cards played for them`);
+        setEvent(room, 'info', `${p.name} ran out of time - cards played for them`);
         return open(room, p, r, cards);
       }
       const { r, cards } = bots.bluffOpen(p, cfg.MAX_OPEN);
       return open(room, p, r, cards);
     }
-    if (p.connected) { setEvent(room, 'info', `${p.name} ran out of time — passed`); return pass(room, p); }
+    if (p.connected) { setEvent(room, 'info', `${p.name} ran out of time - passed`); return pass(room, p); }
     const mv = bots.bluffRespond(room, p, Math.min(cfg.MAX_ADD, p.hand.length));      // a computer seat thinks: call, add or pass
     if (mv.do === 'call' && !g.own) return call(room, p);
     if (mv.do === 'add') return add(room, p, mv.cards);
@@ -229,7 +229,7 @@ function action(room, p, m) {
     case 'add': {
       if (g.stage !== 'respond' || g.turn !== p.id) return 'It is not your turn.';
       const cards = Array.isArray(m.cards) ? m.cards.map(String) : [];
-      if (!room.players.some(q => q !== p && q.hand.length)) return 'Nobody is left to bluff — call or pass.';
+      if (!room.players.some(q => q !== p && q.hand.length)) return 'Nobody is left to bluff - call or pass.';
       if (!validCards(p, cards, cfg.MAX_ADD)) return `Add 1 to ${cfg.MAX_ADD} cards from your hand.`;
       clearTimeout(room.timer); room.timer = null;
       add(room, p, cards);
@@ -238,7 +238,7 @@ function action(room, p, m) {
     case 'call': {
       if (g.stage !== 'respond' || g.turn !== p.id) return 'It is not your turn.';
       if (!g.pile.length) return 'Nothing to call.';
-      if (g.own) return 'You cannot call your own play — add more cards or pass.';
+      if (g.own) return 'You cannot call your own play - add more cards or pass.';
       call(room, p);
       return null;
     }

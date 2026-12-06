@@ -1,7 +1,7 @@
 /* "Which game do you want to play?" pop-up. Any element with data-play opens it; without JavaScript the link still goes to /play. */
 (function () {
   var GAMES = [
-    { name: 'Bhabhi Thulla', href: '/play', meta: '3–8 players · shedding game', text: 'Follow suit or throw a Thulla — the last player holding cards is the Bhabhi.' },
+    { name: 'Bhabhi Thulla', href: '/play', meta: '3–8 players · shedding game', text: 'Follow suit or throw a Thulla - the last player holding cards is the Bhabhi.' },
     { name: 'Bluff', href: '/play/bluff', meta: '3–8 players · bluffing game', text: 'Play cards face down, name a rank, and call out anyone you think is lying.' },
     { name: 'Jack Thief', href: '/play/jack-thief', meta: '2–8 players · matching game', text: 'Pair up your cards and avoid being left holding the lonely Jack.' },
     { name: 'Rung (Court Piece)', href: '/play/rung', meta: '4 players · partnership trick-taking', text: 'Pick the trump suit, team up with the player opposite and win seven tricks.' }
@@ -15,7 +15,7 @@
     '.gm-x{display:block;margin:6px auto 0;background:none;border:0;color:#fff;opacity:.75;font:inherit;cursor:pointer;padding:6px 14px}.gm-x:hover{opacity:1}';
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
   var back = document.createElement('div'); back.className = 'gm-back'; back.setAttribute('role', 'presentation');
-  var html = '<div class="gm-box" role="dialog" aria-modal="true" aria-labelledby="gm-t"><h2 id="gm-t">Which game do you want to play?</h2><p class="s">Pick a game — you can create a room or join one with a code.</p>';
+  var html = '<div class="gm-box" role="dialog" aria-modal="true" aria-labelledby="gm-t"><h2 id="gm-t">Which game do you want to play?</h2><p class="s">Pick a game - you can create a room or join one with a code.</p>';
   GAMES.forEach(function (g) { html += '<a class="gm-opt" href="' + g.href + '"><b>' + g.name + '</b><small>' + g.meta + '</small><span>' + g.text + '</span></a>'; });
   html += '<button class="gm-x" type="button">Cancel</button></div>';
   back.innerHTML = html; document.body.appendChild(back);

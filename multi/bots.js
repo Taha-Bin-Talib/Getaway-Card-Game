@@ -22,7 +22,7 @@ function thullaChoose(room, p, legal) {
   const voidOpps = s => live.filter(q => g.voids && g.voids[q.id] && g.voids[q.id][s]).length;      // opponents who have shown they can't follow s
   const boss = c => { for (let k = rank(c) + 1; k <= 14; k++) { const id = k + suit(c); if (!seen.has(id) && !mine.has(id)) return false; } return true; };   // nobody can beat it
   if (t.plays.length === 0) {
-    // lead: the safest card — low, from a long suit, and never a winner in a suit somebody is void in (they'd thulla me)
+    // lead: the safest card - low, from a long suit, and never a winner in a suit somebody is void in (they'd thulla me)
     return minBy(legal, c => rank(c) - 0.5 * countSuit(hand, suit(c)) + 4 * voidOpps(suit(c)) + (boss(c) && voidOpps(suit(c)) ? 10 : 0) + rnd() * 0.8);
   }
   const lead = t.leadSuit, following = legal.filter(c => suit(c) === lead);

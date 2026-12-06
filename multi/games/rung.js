@@ -1,9 +1,9 @@
 'use strict';
-// RUNG (Court Piece / Rang) — 4 players, two partnerships (partners sit opposite: seats 0&2 vs 1&3), 52 cards.
+// RUNG (Court Piece / Rang) - 4 players, two partnerships (partners sit opposite: seats 0&2 vs 1&3), 52 cards.
 // Deal 5 cards each; the player to the dealer's right looks at them and names the Rung (trump); the remaining
 // 8 cards each are then dealt and the caller leads. Follow suit if you can; otherwise trump or discard.
 // Highest trump wins a trick, else the highest card of the suit led. First team to 7 of the 13 tricks wins the deal
-// (1 point; a "Court" — the first seven tricks without the opponents taking one — earns a bonus point).
+// (1 point; a "Court" - the first seven tricks without the opponents taking one - earns a bonus point).
 // The losing team deals next. First team to the match target wins.
 // DOUBLE SIR (setting): tricks are not taken straight away. Their cards stay in a pile in the middle; a player who wins
 // two tricks in a row (the second being trick 3 or later) collects the whole pile for their team, and needs a fresh
@@ -110,7 +110,7 @@ function newDeal(room) {
   g.rest = deck;                                                // 32 cards still to deal, server-side only
   const dealer = room.players[g.dealer], caller = seatFrom(room, dealer, 1);
   g.callerId = caller.id; g.stage = 'trump'; g.turn = caller.id; g.turnUntil = Date.now() + cfg.TURN_MS;
-  setEvent(room, 'start', `${dealer.name} dealt — ${caller.name} names the Rung`);
+  setEvent(room, 'start', `${dealer.name} dealt - ${caller.name} names the Rung`);
   scheduleBot(room);
 }
 
@@ -137,7 +137,7 @@ function playCard(room, p, card) {
   const g = room.g, t = g.trick;
   if (g.stage !== 'turn' || g.turn !== p.id) return 'It is not your turn.';
   if (typeof card !== 'string' || !p.hand.includes(card)) return 'That card is not in your hand.';
-  if (!legalCards(g, p).includes(card)) return `You must follow suit — play a ${SUIT_NAME[t.leadSuit]} card.`;
+  if (!legalCards(g, p).includes(card)) return `You must follow suit - play a ${SUIT_NAME[t.leadSuit]} card.`;
   clearTimeout(room.timer); room.timer = null;
   p.hand.splice(p.hand.indexOf(card), 1);
   if (!t.plays.length) t.leadSuit = suit(card);
@@ -157,9 +157,9 @@ function playCard(room, p, card) {
     g.streak = g.streak.pid === winner.id ? { pid: winner.id, n: g.streak.n + 1 } : { pid: winner.id, n: 1 };
     if ((g.streak.n >= 2 && g.trickNo >= 3) || g.trickNo >= 13) {       // two in a row (or the last trick): collect the pile
       const n = g.pile; g.tricks[team] += n; g.pile = 0; g.streak = { pid: null, n: 0 }; t.collected = n;
-      setEvent(room, 'collect', `${winner.name} collects the pile — ${n} trick${n === 1 ? '' : 's'} for their team`);
+      setEvent(room, 'collect', `${winner.name} collects the pile - ${n} trick${n === 1 ? '' : 's'} for their team`);
     } else {
-      setEvent(room, 'trick', g.streak.n === 1 ? `${winner.name} wins the trick — the pile grows to ${g.pile}. Win the next one too to collect it` : `${winner.name} wins the trick — the pile grows to ${g.pile}`);
+      setEvent(room, 'trick', g.streak.n === 1 ? `${winner.name} wins the trick - the pile grows to ${g.pile}. Win the next one too to collect it` : `${winner.name} wins the trick - the pile grows to ${g.pile}`);
     }
   }
   later(room, cfg.SETTLE_MS, () => {
@@ -207,7 +207,7 @@ function scheduleBot(room) {
   later(room, Math.max(1, wait), () => {
     if (room.gen !== gen || g.stage !== stage || g.turn !== turn || g.dealNo !== deal || (g.trick ? g.trick.plays.length : 0) !== n) return;
     if (p.connected && Date.now() < g.turnUntil - 5) return scheduleBot(room);
-    if (p.connected) setEvent(room, 'info', `${p.name} ran out of time — played automatically`);
+    if (p.connected) setEvent(room, 'info', `${p.name} ran out of time - played automatically`);
     if (stage === 'trump') return chooseTrump(room, p, bestTrump(p.hand));
     playCard(room, p, aiPlay(room, p));
   });
@@ -245,7 +245,7 @@ module.exports = {
   id: 'rung', name: 'Rung', min: 4, max: 4, teams: true, arrange,
   defaults: () => ({ variant: 'classic', target: '5', court: 'bonus' }),
   settings: [
-    { key: 'variant', label: 'Variation', options: [{ value: 'classic', label: 'Classic — tricks taken at once' }, { value: 'doublesir', label: 'Double Sir — win two in a row to collect the pile' }] },
+    { key: 'variant', label: 'Variation', options: [{ value: 'classic', label: 'Classic - tricks taken at once' }, { value: 'doublesir', label: 'Double Sir - win two in a row to collect the pile' }] },
     { key: 'target', label: 'Match target (points)', options: [{ value: '3', label: '3 points' }, { value: '5', label: '5 points' }, { value: '7', label: '7 points' }, { value: '10', label: '10 points' }] },
     { key: 'court', label: 'Court (7 tricks to none)', options: [{ value: 'bonus', label: 'Bonus point' }, { value: 'off', label: 'No bonus' }] },
   ],

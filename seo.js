@@ -49,7 +49,7 @@ function enhance(html, cleanPath, base, mtime) {
   // structured data
   const crumbs = [['Home', base + '/']];
   if (cleanPath.startsWith('/games/')) crumbs.push(['Guides', null], [attr(html, /<h1>([^<]*)/).trim() || title, url]);
-  else if (cleanPath !== '/' && !GAME_NAMES[cleanPath]) crumbs.push([title.split(/[|—:]/)[0].trim(), url]);
+  else if (cleanPath !== '/' && !GAME_NAMES[cleanPath]) crumbs.push([title.split(/[|\-:]/)[0].trim(), url]);
   const crumbLd = crumbs.filter(c => c[1]).map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c[0], item: c[1] }));
   if (cleanPath === '/') {
     add.push(ld({ '@context': 'https://schema.org', '@graph': [

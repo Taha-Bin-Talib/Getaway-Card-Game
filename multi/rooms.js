@@ -195,7 +195,7 @@ function handle(ws, m) {
     case 'team': {                        // lobby only, team games (Rung): choose a side, or null to let the table decide
       if (room.phase !== 'lobby' || !room.engine.teams) return;
       const want = m.team === 0 || m.team === 1 ? m.team : null;
-      if (want !== null && room.players.filter(q => q !== p && q.team === want).length >= 2) return err(ws, 'That team is already full — pick the other one.');
+      if (want !== null && room.players.filter(q => q !== p && q.team === want).length >= 2) return err(ws, 'That team is already full - pick the other one.');
       p.team = want;
       return broadcast(room);
     }

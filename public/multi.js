@@ -72,7 +72,7 @@ function render() {
   show('game'); $('over').classList.toggle('on', S.phase === 'over');
   renderSeats(); renderTimer();
   (GAME === 'bluff' ? renderBluff : GAME === 'rung' ? renderRung : renderJack)();
-  if (isSpec()) { sel = []; $('hand').textContent = ''; $('bluffCtrl') && ($('bluffCtrl').textContent = ''); $('jackCtrl') && ($('jackCtrl').textContent = ''); $('rungCtrl') && ($('rungCtrl').textContent = ''); document.querySelector('.hand-lbl .pill').textContent = '👁 You’re spectating — no cards are shown'; $('panel').style.display = $('hint').textContent || ($('pt') && $('pt').textContent) ? '' : 'none'; }
+  if (isSpec()) { sel = []; $('hand').textContent = ''; $('bluffCtrl') && ($('bluffCtrl').textContent = ''); $('jackCtrl') && ($('jackCtrl').textContent = ''); $('rungCtrl') && ($('rungCtrl').textContent = ''); document.querySelector('.hand-lbl .pill').textContent = '👁 You’re spectating - no cards are shown'; $('panel').style.display = $('hint').textContent || ($('pt') && $('pt').textContent) ? '' : 'none'; }
   else document.querySelector('.hand-lbl .pill').textContent = 'Your hand · only you';
   if (S.phase === 'over') renderOver();
   renderEye();
@@ -97,7 +97,7 @@ function renderJoin() {
 }
 function renderLobby() {
   show('lobby'); sel = [];
-  $('lobbyTitle').textContent = TITLE[GAME] + ' — waiting room';
+  $('lobbyTitle').textContent = TITLE[GAME] + ' - waiting room';
   $('lobbyCode').textContent = S.code;
   const host = S.hostId === me, eng = catalog.find(c => c.id === GAME) || { min: 2, max: 8, settings: [] };
   const ul = $('plist'); ul.textContent = '';
@@ -124,7 +124,7 @@ function renderLobby() {
     });
     tb.appendChild(cols);
     const un = S.players.filter(q => q.team !== 0 && q.team !== 1);
-    if (un.length) tb.appendChild(el('div', 'small tun', 'Not picked yet: ' + un.map(q => q.name + (q.id === me ? ' (you)' : '')).join(', ') + ' — anyone left over is placed in the open seats.'));
+    if (un.length) tb.appendChild(el('div', 'small tun', 'Not picked yet: ' + un.map(q => q.name + (q.id === me ? ' (you)' : '')).join(', ') + ' - anyone left over is placed in the open seats.'));
     if (S.players.some(q => !q.connected)) tb.appendChild(el('div', 'small tun', 'Waiting for everyone to be online.'));
   } else if (tb) { tb.remove(); ul.style.display = ''; }
   const st = $('settings'); st.textContent = '';
@@ -139,8 +139,8 @@ function renderLobby() {
   $('specPanel').style.display = sp.length ? '' : 'none'; $('specTitle').textContent = '👁 Spectating (' + sp.length + '/2)'; $('specNames').textContent = sp.map(q => q.name + (q.id === me ? ' (you)' : '')).join(', ');
   const start = $('start'); start.style.display = host && !spec ? '' : 'none'; start.disabled = S.players.length < eng.min;
   renderJoin(); renderEye();
-  if (spec) { $('lobbyHint').textContent = S.you.join === 'now' ? 'You’re spectating. A seat is free — you can take it.' : `You’re spectating. The table is full (${S.players.length}/${eng.max}).`; return; }
-  $('lobbyHint').textContent = S.players.length < eng.min ? `${TITLE[GAME]} needs at least ${eng.min} players — share the code or invite link.` : (host ? 'Everyone here? Press Start.' : 'Waiting for the host to start…');
+  if (spec) { $('lobbyHint').textContent = S.you.join === 'now' ? 'You’re spectating. A seat is free - you can take it.' : `You’re spectating. The table is full (${S.players.length}/${eng.max}).`; return; }
+  $('lobbyHint').textContent = S.players.length < eng.min ? `${TITLE[GAME]} needs at least ${eng.min} players - share the code or invite link.` : (host ? 'Everyone here? Press Start.' : 'Waiting for the host to start…');
 }
 
 /* ---------- table pieces ---------- */
@@ -203,7 +203,7 @@ function renderBluff() {
   const evt = g.event ? g.event.text : ''; $('ev').textContent = evt;
   const rv = $('reveal'); rv.textContent = ''; rv.style.display = g.reveal ? 'block' : 'none';
   if (g.reveal) {
-    const r = g.reveal; rv.appendChild(el('div', 'v', `${nameOf(r.callerId)} called ${nameOf(r.playerId)}'s play of ${RNAME[r.rank]}s — ` + (r.truthful ? 'it was TRUE!' : 'it was a LIE!')));
+    const r = g.reveal; rv.appendChild(el('div', 'v', `${nameOf(r.callerId)} called ${nameOf(r.playerId)}'s play of ${RNAME[r.rank]}s - ` + (r.truthful ? 'it was TRUE!' : 'it was a LIE!')));
     const row = el('div', 'thrown'); row.style.setProperty('--cw', '34px'); r.cards.forEach(c => row.appendChild(cardEl(c, { mini: true }))); rv.appendChild(row);
     rv.appendChild(el('div', 'small', `${nameOf(r.loserId)} picks up the pile${r.taken ? ' (' + r.taken + ' card' + (r.taken === 1 ? '' : 's') + ')' : ''}.`));
   }
@@ -212,7 +212,7 @@ function renderBluff() {
   drawHand($('hand'), y.hand.slice().sort((a, b) => rank(a) - rank(b)), max);
   let pt = '', hint = '';
   if (open) { pt = 'Your turn to open'; hint = 'Pick 1–4 cards, name a rank, and play them face down. They don’t have to match what you say.'; }
-  else if (resp) { pt = g.claim ? `${nameOf(g.claim.by)} says: ${g.claim.count} ${g.claim.name}${g.claim.count === 1 ? '' : 's'}` : 'Your turn'; hint = y.own ? 'Everyone passed — add 1–4 more cards of the same rank, or pass to throw the pile away.' : 'Call their bluff, add 1–4 more cards to the pile, or pass.'; }
+  else if (resp) { pt = g.claim ? `${nameOf(g.claim.by)} says: ${g.claim.count} ${g.claim.name}${g.claim.count === 1 ? '' : 's'}` : 'Your turn'; hint = y.own ? 'Everyone passed - add 1–4 more cards of the same rank, or pass to throw the pile away.' : 'Call their bluff, add 1–4 more cards to the pile, or pass.'; }
   else if (g.stage === 'reveal') { pt = 'Revealing…'; }
   else if (g.turn) { pt = `${nameOf(g.turn)} is thinking…`; }
   $('pt').textContent = pt; $('hint').textContent = hint;
@@ -317,11 +317,11 @@ function renderRung() {
   $('ev').textContent = g.event ? g.event.text : '';
   // hand: tap to select, Play to confirm; cards that would break the follow-suit rule are dimmed
   const hand = $('hand'), cards = y.hand.slice().sort(handSort), legal = y.legal || [];
-  drawHand(hand, cards, 1, { onTap: c => { if (!my || g.stage !== 'turn') return; if (!legal.includes(c)) { toast(g.trick && g.trick.leadSuit ? `Follow suit — play a ${SUITN[g.trick.leadSuit]} card.` : 'You can’t play that card.'); return; } sel = []; act('play', { card: c }); } });
+  drawHand(hand, cards, 1, { onTap: c => { if (!my || g.stage !== 'turn') return; if (!legal.includes(c)) { toast(g.trick && g.trick.leadSuit ? `Follow suit - play a ${SUITN[g.trick.leadSuit]} card.` : 'You can’t play that card.'); return; } sel = []; act('play', { card: c }); } });
   [...hand.children].forEach((e, i) => { if (my && g.stage === 'turn' && !legal.includes(cards[i])) e.classList.add('dim'); });
   const ct = $('rungCtrl'); ct.textContent = '';
   let pt = '', hint = '';
-  if (my && g.stage === 'turn') { pt = g.trick && g.trick.plays.length ? `Your turn — ${SUITN[g.trick.leadSuit]} led` : 'Your turn to lead'; hint = g.trick && g.trick.plays.length ? 'Tap a card to play it. Follow suit if you can; with none of that suit, play a trump to win or discard.' : 'Lead any card — tap it to play.';
+  if (my && g.stage === 'turn') { pt = g.trick && g.trick.plays.length ? `Your turn - ${SUITN[g.trick.leadSuit]} led` : 'Your turn to lead'; hint = g.trick && g.trick.plays.length ? 'Tap a card to play it. Follow suit if you can; with none of that suit, play a trump to win or discard.' : 'Lead any card - tap it to play.';
     if (g.doubleSir && g.streak.pid === me && g.streak.n === 1) hint += ` Win this trick too and you collect the pile (${g.pile} so far).`;
 }
   else if (g.stage === 'trump') { pt = my ? '' : `${nameOf(g.callerId)} is choosing the Rung…`; }
@@ -360,9 +360,9 @@ $('tConfirm').onclick = () => { if (trumpPick) { act('trump', { suit: trumpPick 
 /* ---------- game over ---------- */
 function renderOver() {
   const g = S.g, host = S.hostId === me; let t = '', sub = '';
-  if (GAME === 'bluff') { t = g.loserId === me ? 'You lost this one' : `${nameOf(g.loserId)} is the Bluff loser`; sub = g.loserId === me ? 'You were left holding cards. Better luck next time!' : (g.winnerId === me ? 'You got out first — well played!' : 'You got out safely.'); }
+  if (GAME === 'bluff') { t = g.loserId === me ? 'You lost this one' : `${nameOf(g.loserId)} is the Bluff loser`; sub = g.loserId === me ? 'You were left holding cards. Better luck next time!' : (g.winnerId === me ? 'You got out first - well played!' : 'You got out safely.'); }
   else if (GAME === 'rung') { const won = g.team === g.winnerTeam; t = isSpec() ? `Team ${g.winnerTeam + 1} wins the match` : won ? 'Your team wins the match!' : 'The other team wins the match'; sub = `Final score ${g.score[g.winnerTeam]}–${g.score[1 - g.winnerTeam]} · ${teamNames(g, g.winnerTeam)}`; }
-  else { t = g.thiefId ? (g.thiefId === me ? 'You are the Jack Thief!' : `${nameOf(g.thiefId)} is the Jack Thief!`) : 'Nobody holds the Jack — a draw!'; sub = g.thiefId === me ? 'You were left holding the unpaired Jack.' : 'You got rid of all your cards.'; }
+  else { t = g.thiefId ? (g.thiefId === me ? 'You are the Jack Thief!' : `${nameOf(g.thiefId)} is the Jack Thief!`) : 'Nobody holds the Jack - a draw!'; sub = g.thiefId === me ? 'You were left holding the unpaired Jack.' : 'You got rid of all your cards.'; }
   if (isSpec()) { sub = 'You were spectating.'; if (GAME === 'jackthief' && !g.thiefId) t = t; }
   $('overTitle').textContent = t; $('overSub').textContent = sub;
   const spec = isSpec();

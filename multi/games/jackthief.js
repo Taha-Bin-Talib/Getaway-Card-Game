@@ -1,5 +1,5 @@
 'use strict';
-// JACK THIEF (Old-Maid style) — 2–10 players. One random Jack is removed and all 51 cards are dealt.
+// JACK THIEF (Old-Maid style) - 2–10 players. One random Jack is removed and all 51 cards are dealt.
 // SORT phase: every player throws away their own pairs (same rank) face-up, so everyone can see what is out,
 // then taps Done. Then players take turns drawing one hidden card from the next player. The drawn card goes into
 // the drawer's hand (only they see which card it is) and THEY throw the new pair away themselves, then tap Done.
@@ -49,7 +49,7 @@ function start(room) {
   deck.forEach((c, i) => room.players[i % room.players.length].hand.push(c));   // ALL cards dealt, nothing thrown yet
   room.players.forEach(p => { p.hand = shuffle(p.hand); });
   g.sortUntil = Date.now() + cfg.SORT_MS;
-  setEvent(room, 'start', 'Cards dealt — throw away your pairs, then tap Done');
+  setEvent(room, 'start', 'Cards dealt - throw away your pairs, then tap Done');
   for (const p of room.players) if (!p.connected) autoSort(room, p);
   if (room.players.every(q => g.ready.includes(q.id))) return beginPlay(room);
   later(room, cfg.SORT_MS, () => { room.players.forEach(p => autoSort(room, p)); beginPlay(room); });
@@ -80,12 +80,12 @@ function done(room, p) {
   const g = room.g;
   if (g.stage === 'resolve') {
     if (g.turn !== p.id) return 'It is not your turn.';
-    if (hasPair(p.hand)) return 'You still hold a pair — throw it away first.';
+    if (hasPair(p.hand)) return 'You still hold a pair - throw it away first.';
     endResolve(room, p);
     return null;
   }
   if (g.stage !== 'sort') return null;
-  if (hasPair(p.hand)) return 'You still hold a pair — throw it away first.';
+  if (hasPair(p.hand)) return 'You still hold a pair - throw it away first.';
   if (!g.ready.includes(p.id)) g.ready.push(p.id);
   if (room.players.every(q => g.ready.includes(q.id))) beginPlay(room);
   return null;
@@ -145,7 +145,7 @@ function finish(room) {
   const thief = room.players.find(p => p.hand.length) || null;
   room.phase = 'over'; g.stage = 'over'; g.turn = null; g.pick = null;
   g.thiefId = thief ? thief.id : null;
-  setEvent(room, 'over', thief ? `${thief.name} is the Jack Thief!` : 'Nobody holds the Jack — draw!');
+  setEvent(room, 'over', thief ? `${thief.name} is the Jack Thief!` : 'Nobody holds the Jack - draw!');
 }
 
 function scheduleBot(room) {
@@ -161,12 +161,12 @@ function scheduleBot(room) {
     if (room.gen !== gen || g.stage !== stage || g.turn !== turn) return;
     if (p.connected && Date.now() < g.turnUntil - 5) return scheduleBot(room);
     if (stage === 'resolve') {
-      if (p.connected) setEvent(room, 'info', `${p.name} ran out of time — pairs were thrown for them`);
+      if (p.connected) setEvent(room, 'info', `${p.name} ran out of time - pairs were thrown for them`);
       const { keep, dropped } = dropPairs(p.hand);
       p.hand = shuffle(keep); g.thrown.push(...dropped);
       return endResolve(room, p);
     }
-    if (p.connected) setEvent(room, 'info', `${p.name} ran out of time — a card was drawn for them`);
+    if (p.connected) setEvent(room, 'info', `${p.name} ran out of time - a card was drawn for them`);
     draw(room, p, crypto.randomInt(g.pick.perm.length));
   });
 }
